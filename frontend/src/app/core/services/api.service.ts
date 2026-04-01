@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
@@ -214,6 +214,24 @@ export interface PayRun extends PayRunSummary {
   ledger_entries: PayrollLedgerEntry[];
 }
 
+export interface PageParams {
+  /** Page size sent as `limit` (backend max 500). */
+  limit?: number;
+  /** Rows to skip, sent as `offset`. */
+  offset?: number;
+}
+
+function pageQuery(page?: PageParams): HttpParams {
+  let params = new HttpParams();
+  if (page?.limit !== undefined) {
+    params = params.set('limit', page.limit);
+  }
+  if (page?.offset !== undefined) {
+    params = params.set('offset', page.offset);
+  }
+  return params;
+}
+
 /**
  * Thin wrapper around HttpClient for the backend API.
  *
@@ -233,8 +251,8 @@ export class ApiService {
     return this.http.get<MilestoneInfo>(`${this.base}/meta/milestone`);
   }
 
-  listEmployees(): Observable<Employee[]> {
-    return this.http.get<Employee[]>(`${this.base}/employees`);
+  listEmployees(page?: PageParams): Observable<Employee[]> {
+    return this.http.get<Employee[]>(`${this.base}/employees`, { params: pageQuery(page) });
   }
 
   listTenants(): Observable<Tenant[]> {
@@ -245,8 +263,8 @@ export class ApiService {
     return this.http.get<PayrollFramework>(`${this.base}/framework`);
   }
 
-  listPayRuns(): Observable<PayRunSummary[]> {
-    return this.http.get<PayRunSummary[]>(`${this.base}/pay-runs`);
+  listPayRuns(page?: PageParams): Observable<PayRunSummary[]> {
+    return this.http.get<PayRunSummary[]>(`${this.base}/pay-runs`, { params: pageQuery(page) });
   }
 
   getPayRun(id: string): Observable<PayRun> {
