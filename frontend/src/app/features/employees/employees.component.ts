@@ -4,6 +4,7 @@ import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 
 import { ApiService, Employee } from '../../core/services/api.service';
+import { PaginatorComponent } from '../../shared/components/paginator/paginator.component';
 
 export type SortKey =
   | 'name'
@@ -27,7 +28,7 @@ function sortValue(e: Employee, key: SortKey): string {
 @Component({
   selector: 'pf-employees',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, PaginatorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="pf-page">
@@ -194,6 +195,9 @@ export class EmployeesComponent implements OnInit {
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
 
+  readonly pageSize = 50;
+  readonly pageIndex = signal(0);
+
   readonly searchTerm = signal('');
   readonly statusFilter = signal('all');
   readonly sortKey = signal<SortKey>('name');
@@ -274,9 +278,19 @@ export class EmployeesComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.api.listEmployees().subscribe({
+    this.loadPage(0);
+  }
+
+  goToPage(index: number): void {
+    this.loadPage(index);
+  }
+
+  private loadPage(index: number): void {
+    this.loading.set(true);
+    this.api.listEmployees({ limit: this.pageSize, offset: index * this.pageSize }).subscribe({
       next: (list) => {
         this.employees.set(list);
+        this.pageIndex.set(index);
         this.loading.set(false);
       },
       error: (err) => {
