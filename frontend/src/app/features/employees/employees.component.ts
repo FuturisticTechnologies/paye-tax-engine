@@ -109,6 +109,13 @@ function sortValue(e: Employee, key: SortKey): string {
             </table>
           </div>
         }
+
+        <pf-paginator
+          [pageIndex]="pageIndex()"
+          [pageSize]="pageSize"
+          [itemCount]="employees().length"
+          (pageChange)="goToPage($event)"
+        />
       }
     </section>
   `,
