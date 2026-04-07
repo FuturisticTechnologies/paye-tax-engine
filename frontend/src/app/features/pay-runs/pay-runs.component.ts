@@ -613,6 +613,8 @@ export class PayRunsComponent implements OnInit {
   readonly selectedRun = signal<PayRun | null>(null);
   readonly loading = signal(true);
   readonly loadingRunId = signal<string | null>(null);
+  readonly runPageSize = 20;
+  readonly runPageIndex = signal(0);
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
   readonly form = new FormGroup({
@@ -787,11 +789,16 @@ export class PayRunsComponent implements OnInit {
     });
   }
 
-  private loadRuns(): void {
+  goToRunPage(index: number): void {
+    this.loadRuns(index);
+  }
+
+  private loadRuns(index = 0): void {
     this.loading.set(true);
-    this.api.listPayRuns().subscribe({
+    this.api.listPayRuns({ limit: this.runPageSize, offset: index * this.runPageSize }).subscribe({
       next: (runs) => {
         this.payRuns.set(runs);
+        this.runPageIndex.set(index);
         this.loading.set(false);
         if (!this.selectedRun() && runs.length > 0) {
           this.selectRun(runs[0].id);
