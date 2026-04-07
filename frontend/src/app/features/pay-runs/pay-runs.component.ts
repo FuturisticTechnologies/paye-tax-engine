@@ -10,6 +10,7 @@ import {
 } from '@angular/forms';
 
 import { ApiService, Employee, PayRun, PayRunCreate, PayRunSummary } from '../../core/services/api.service';
+import { PaginatorComponent } from '../../shared/components/paginator/paginator.component';
 import {
   integerValidator,
   moneyAmountValidator,
@@ -30,7 +31,7 @@ type AdjustmentForm = FormGroup<{
 @Component({
   selector: 'pf-pay-runs',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, PaginatorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="pf-page">
@@ -278,6 +279,14 @@ type AdjustmentForm = FormGroup<{
               </tbody>
             </table>
           </div>
+        }
+        @if (!loading()) {
+          <pf-paginator
+            [pageIndex]="runPageIndex()"
+            [pageSize]="runPageSize"
+            [itemCount]="payRuns().length"
+            (pageChange)="goToRunPage($event)"
+          />
         }
       </article>
 
