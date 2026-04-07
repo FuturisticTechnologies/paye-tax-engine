@@ -805,7 +805,7 @@ export class PayRunsComponent implements OnInit {
   }
 
   private loadEmployees(): void {
-    this.api.listEmployees().subscribe({
+    this.api.listEmployees({ limit: 500 }).subscribe({
       next: (employees) => this.employees.set(employees),
       error: (err) => this.error.set(err?.message ?? 'Could not load employees'),
     });
