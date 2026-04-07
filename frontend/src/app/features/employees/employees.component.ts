@@ -43,7 +43,7 @@ function sortValue(e: Employee, key: SortKey): string {
         <p class="pf-muted">Loading...</p>
       } @else if (error()) {
         <p class="pf-error">Could not load employees: {{ error() }}</p>
-      } @else if (employees().length === 0) {
+      } @else if (employees().length === 0 && pageIndex() === 0) {
         <div class="pf-empty">
           <p>No employees yet.</p>
           <p class="pf-muted">
