@@ -27,9 +27,10 @@ function employee(overrides: Partial<Employee>): Employee {
 describe('EmployeesComponent list controls', () => {
   let fixture: ComponentFixture<EmployeesComponent>;
   let component: EmployeesComponent;
+  let api: jasmine.SpyObj<ApiService>;
 
   beforeEach(async () => {
-    const api = jasmine.createSpyObj<ApiService>('ApiService', ['listEmployees']);
+    api = jasmine.createSpyObj<ApiService>('ApiService', ['listEmployees']);
     api.listEmployees.and.returnValue(
       of([
         employee({ first_name: 'Grace', last_name: 'Hopper', employee_number: 'E002', email: 'grace@example.com' }),
@@ -76,6 +77,16 @@ describe('EmployeesComponent list controls', () => {
   it('filters by employment status', () => {
     component.setStatus('terminated');
     expect(names()).toEqual(['Turing']);
+  });
+
+  it('requests the first page with limit and zero offset', () => {
+    expect(api.listEmployees).toHaveBeenCalledWith({ limit: 50, offset: 0 });
+  });
+
+  it('requests the next page offset when navigating', () => {
+    component.goToPage(2);
+    expect(api.listEmployees).toHaveBeenCalledWith({ limit: 50, offset: 100 });
+    expect(component.pageIndex()).toBe(2);
   });
 
   it('shows the no-matches state when nothing matches', fakeAsync(() => {
