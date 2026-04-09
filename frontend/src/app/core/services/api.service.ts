@@ -269,6 +269,12 @@ export class ApiService {
     return this.http.get<Employee[]>(`${this.base}/employees`, { params: pageQuery(page) });
   }
 
+  createEmployee(payload: EmployeeCreate, idempotencyKey: string): Observable<Employee> {
+    return this.http.post<Employee>(`${this.base}/employees`, payload, {
+      headers: { 'Idempotency-Key': idempotencyKey },
+    });
+  }
+
   listTenants(): Observable<Tenant[]> {
     return this.http.get<Tenant[]>(`${this.base}/tenants`);
   }
