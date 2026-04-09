@@ -34,6 +34,20 @@ export interface Employee {
   updated_at: string;
 }
 
+/** Mirrors backend EmployeeCreate; the server generates id and employee number. */
+export interface EmployeeCreate {
+  employee_number?: string | null;
+  first_name: string;
+  last_name: string;
+  email: string;
+  national_insurance_number: string;
+  tax_code: string;
+  ni_category: string;
+  employment_start_date: string;
+  employment_status?: string;
+  job_title?: string | null;
+}
+
 export interface Tenant {
   id: string;
   name: string;
