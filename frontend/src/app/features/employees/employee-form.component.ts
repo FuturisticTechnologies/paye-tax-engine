@@ -95,6 +95,48 @@ import { notBlankValidator } from '../../shared/validators/payroll.validators';
       </form>
     </section>
   `,
+  styles: [
+    `
+      .pf-employee-form {
+        margin-top: 24px;
+        max-width: 760px;
+      }
+
+      .pf-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+
+        label {
+          display: grid;
+          gap: 6px;
+          font-size: 14px;
+        }
+      }
+
+      .pf-form-wide {
+        grid-column: 1 / -1;
+      }
+
+      .pf-field-error {
+        color: var(--pf-color-danger, #b3261e);
+        font-size: 12px;
+      }
+
+      .pf-form-actions {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-top: 24px;
+      }
+
+      @media (max-width: 720px) {
+        .pf-form-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    `,
+  ],
 })
 export class EmployeeFormComponent {
   private readonly api = inject(ApiService);
