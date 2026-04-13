@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 
 import { ApiService, Employee } from '../../core/services/api.service';
@@ -47,7 +48,7 @@ describe('EmployeesComponent list controls', () => {
 
     await TestBed.configureTestingModule({
       imports: [EmployeesComponent],
-      providers: [{ provide: ApiService, useValue: api }],
+      providers: [{ provide: ApiService, useValue: api }, provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(EmployeesComponent);
