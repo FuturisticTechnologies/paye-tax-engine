@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 
@@ -28,15 +29,18 @@ function sortValue(e: Employee, key: SortKey): string {
 @Component({
   selector: 'pf-employees',
   standalone: true,
-  imports: [CommonModule, PaginatorComponent],
+  imports: [CommonModule, RouterLink, PaginatorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="pf-page">
-      <header>
-        <h1>Employees</h1>
-        <p class="pf-muted">
-          Employee records with tenant scope, NI category and PAYE tax-code state.
-        </p>
+      <header class="pf-employees-header">
+        <div>
+          <h1>Employees</h1>
+          <p class="pf-muted">
+            Employee records with tenant scope, NI category and PAYE tax-code state.
+          </p>
+        </div>
+        <a class="pf-add-employee" routerLink="/employees/new">Add employee</a>
       </header>
 
       @if (loading()) {
@@ -47,8 +51,7 @@ function sortValue(e: Employee, key: SortKey): string {
         <div class="pf-empty">
           <p>No employees yet.</p>
           <p class="pf-muted">
-            Use <code>POST /api/v1/employees</code> to create one. See OpenAPI docs at
-            <a href="http://127.0.0.1:8000/docs" target="_blank" rel="noopener">/docs</a>.
+            <a routerLink="/employees/new">Add your first employee</a> to get started.
           </p>
         </div>
       } @else {
