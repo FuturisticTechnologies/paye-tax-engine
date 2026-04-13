@@ -128,6 +128,22 @@ function sortValue(e: Employee, key: SortKey): string {
         margin: 1em 0;
       }
 
+      .pf-employees-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .pf-add-employee {
+        flex: none;
+        padding: 9px 16px;
+        border-radius: var(--pf-radius);
+        background: var(--pf-color-primary);
+        color: #fff;
+        text-decoration: none;
+      }
+
       .pf-toolbar {
         display: flex;
         flex-wrap: wrap;
