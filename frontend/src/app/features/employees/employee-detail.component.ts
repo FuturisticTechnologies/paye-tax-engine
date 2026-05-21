@@ -28,6 +28,54 @@ export type DetailState = 'loading' | 'ready' | 'not-found' | 'error';
         @case ('error') {
           <p class="pf-error" role="alert">Could not load employee: {{ error() }}</p>
         }
+        @case ('ready') {
+          @if (employee(); as e) {
+            <header>
+              <h1>{{ e.first_name }} {{ e.last_name }}</h1>
+              <p class="pf-muted">
+                <code>{{ e.employee_number }}</code> &middot; {{ e.job_title ?? 'No job title' }}
+              </p>
+            </header>
+
+            <div class="pf-detail-grid">
+              <article class="pf-panel">
+                <h2>Personal</h2>
+                <dl>
+                  <dt>First name</dt>
+                  <dd>{{ e.first_name }}</dd>
+                  <dt>Last name</dt>
+                  <dd>{{ e.last_name }}</dd>
+                  <dt>Email</dt>
+                  <dd>{{ e.email }}</dd>
+                </dl>
+              </article>
+
+              <article class="pf-panel">
+                <h2>Employment</h2>
+                <dl>
+                  <dt>Status</dt>
+                  <dd>{{ e.employment_status }}</dd>
+                  <dt>Start date</dt>
+                  <dd>{{ e.employment_start_date }}</dd>
+                  <dt>Job title</dt>
+                  <dd>{{ e.job_title ?? '-' }}</dd>
+                </dl>
+              </article>
+
+              <article class="pf-panel">
+                <h2>Tax and NI</h2>
+                <dl>
+                  <dt>Tax code</dt>
+                  <dd><code>{{ e.tax_code }}</code></dd>
+                  <dt>NI number</dt>
+                  <dd><code>{{ e.national_insurance_number }}</code></dd>
+                  <dt>NI category</dt>
+                  <dd><code>{{ e.ni_category }}</code></dd>
+                </dl>
+              </article>
+            </div>
+          }
+        }
       }
     </section>
   `,
