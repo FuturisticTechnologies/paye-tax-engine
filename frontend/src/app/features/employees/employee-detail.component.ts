@@ -79,6 +79,46 @@ export type DetailState = 'loading' | 'ready' | 'not-found' | 'error';
       }
     </section>
   `,
+  styles: [
+    `
+      .pf-back {
+        display: inline-block;
+        margin-bottom: 12px;
+        font-size: 14px;
+      }
+
+      .pf-detail-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 16px;
+        margin-top: 24px;
+      }
+
+      dl {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 8px 16px;
+        margin: 0;
+      }
+
+      dt {
+        color: var(--pf-color-ink-muted);
+        font-size: 13px;
+      }
+
+      dd {
+        margin: 0;
+        word-break: break-word;
+      }
+
+      .pf-empty {
+        padding: 24px;
+        background: var(--pf-color-surface);
+        border: 1px dashed var(--pf-color-border);
+        border-radius: var(--pf-radius);
+      }
+    `,
+  ],
 })
 export class EmployeeDetailComponent {
   private readonly api = inject(ApiService);
