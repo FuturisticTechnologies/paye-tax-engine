@@ -97,7 +97,7 @@ function sortValue(e: Employee, key: SortKey): string {
               </thead>
               <tbody>
                 @for (e of visibleEmployees(); track e.id) {
-                  <tr>
+                  <tr class="pf-row-link" [routerLink]="['/employees', e.id]">
                     <td>{{ e.first_name }} {{ e.last_name }}</td>
                     <td>{{ e.email }}</td>
                     <td><code>{{ e.employee_number }}</code></td>
