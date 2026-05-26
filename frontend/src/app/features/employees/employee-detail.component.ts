@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
 
 import { ApiService, Employee } from '../../core/services/api.service';
 
@@ -130,6 +131,8 @@ export class EmployeeDetailComponent {
   readonly state = signal<DetailState>('loading');
   readonly error = signal<string | null>(null);
 
+  private inFlight?: Subscription;
+
   constructor() {
     effect(() => this.load(this.id()));
   }
@@ -137,7 +140,8 @@ export class EmployeeDetailComponent {
   private load(id: string): void {
     this.state.set('loading');
     this.employee.set(null);
-    this.api.getEmployee(id).subscribe({
+    this.inFlight?.unsubscribe();
+    this.inFlight = this.api.getEmployee(id).subscribe({
       next: (employee) => {
         this.employee.set(employee);
         this.state.set('ready');
