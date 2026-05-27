@@ -308,6 +308,21 @@ export class ApiService {
     });
   }
 
+  listContracts(employeeId: string, page?: PageParams): Observable<EmploymentContract[]> {
+    return this.http.get<EmploymentContract[]>(`${this.base}/employment-contracts`, {
+      params: pageQuery(page).set('employee_id', employeeId),
+    });
+  }
+
+  createContract(
+    payload: EmploymentContractCreate,
+    idempotencyKey: string,
+  ): Observable<EmploymentContract> {
+    return this.http.post<EmploymentContract>(`${this.base}/employment-contracts`, payload, {
+      headers: { 'Idempotency-Key': idempotencyKey },
+    });
+  }
+
   listTenants(): Observable<Tenant[]> {
     return this.http.get<Tenant[]>(`${this.base}/tenants`);
   }
