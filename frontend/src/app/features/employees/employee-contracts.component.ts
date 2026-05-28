@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import {
   ApiService,
@@ -6,10 +7,17 @@ import {
   EmploymentContract,
   PayFrequency,
 } from '../../core/services/api.service';
+import {
+  currencyValidator,
+  effectiveRangeValidator,
+  weeklyHoursValidator,
+} from '../../shared/validators/contract.validators';
+import { moneyAmountValidator } from '../../shared/validators/payroll.validators';
 
 @Component({
   selector: 'pf-employee-contracts',
   standalone: true,
+  imports: [ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="pf-panel pf-contracts">
@@ -64,6 +72,25 @@ export class EmployeeContractsComponent implements OnInit {
   readonly payFrequencies = signal<PayFrequency[]>([]);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
+  readonly saving = signal(false);
+  readonly showForm = signal(false);
+
+  readonly form = new FormGroup(
+    {
+      contract_type: new FormControl('permanent', { nonNullable: true, validators: [Validators.required] }),
+      pay_frequency: new FormControl('monthly', { nonNullable: true, validators: [Validators.required] }),
+      annual_salary: new FormControl('', { nonNullable: true, validators: [moneyAmountValidator] }),
+      weekly_hours: new FormControl('', { nonNullable: true, validators: [weeklyHoursValidator] }),
+      effective_from: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      effective_to: new FormControl('', { nonNullable: true }),
+      currency: new FormControl('GBP', {
+        nonNullable: true,
+        validators: [Validators.required, currencyValidator],
+      }),
+      is_primary: new FormControl(true, { nonNullable: true }),
+    },
+    { validators: effectiveRangeValidator() },
+  );
 
   ngOnInit(): void {
     this.api.framework().subscribe({
@@ -82,6 +109,52 @@ export class EmployeeContractsComponent implements OnInit {
 
   frequencyLabel(code: string): string {
     return this.payFrequencies().find((f) => f.code === code)?.label ?? code;
+  }
+
+  showErrors(control: AbstractControl): boolean {
+    return control.invalid && (control.touched || control.dirty);
+  }
+
+  toggleForm(): void {
+    this.showForm.update((open) => !open);
+  }
+
+  submit(): void {
+    if (this.form.invalid || this.saving()) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    const value = this.form.getRawValue();
+    this.saving.set(true);
+    this.error.set(null);
+    this.api
+      .createContract(
+        {
+          employee_id: this.employeeId(),
+          contract_type: value.contract_type,
+          pay_frequency: value.pay_frequency,
+          annual_salary: value.annual_salary.trim() || null,
+          weekly_hours: value.weekly_hours.trim() || null,
+          effective_from: value.effective_from,
+          effective_to: value.effective_to || null,
+          currency: value.currency.trim().toUpperCase(),
+          is_primary: value.is_primary,
+        },
+        ,
+      )
+      .subscribe({
+        next: () => {
+          this.saving.set(false);
+          this.showForm.set(false);
+          this.form.reset({ contract_type: 'permanent', pay_frequency: 'monthly', currency: 'GBP', is_primary: true });
+          this.loadContracts();
+        },
+        error: (err) => {
+          this.error.set(err?.error?.detail ?? err?.message ?? 'Could not create contract');
+          this.saving.set(false);
+        },
+      });
   }
 
   loadContracts(): void {
