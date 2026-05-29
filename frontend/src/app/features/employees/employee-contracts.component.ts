@@ -129,6 +129,54 @@ import { moneyAmountValidator } from '../../shared/validators/payroll.validators
       }
     </article>
   `,
+  styles: [
+    `
+      .pf-contracts {
+        margin-top: 24px;
+      }
+
+      .pf-contracts__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .pf-contract-form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin: 16px 0 24px;
+
+        label {
+          display: grid;
+          gap: 6px;
+          font-size: 14px;
+        }
+      }
+
+      .pf-checkbox {
+        display: flex !important;
+        align-items: center;
+        grid-template-columns: none;
+      }
+
+      .pf-contract-form__actions {
+        grid-column: 1 / -1;
+      }
+
+      .pf-field-error {
+        color: var(--pf-color-danger, #b3261e);
+        font-size: 12px;
+      }
+
+      @media (max-width: 720px) {
+        .pf-contract-form {
+          grid-template-columns: 1fr;
+        }
+      }
+    `,
+  ],
 })
 export class EmployeeContractsComponent implements OnInit {
   private readonly api = inject(ApiService);
