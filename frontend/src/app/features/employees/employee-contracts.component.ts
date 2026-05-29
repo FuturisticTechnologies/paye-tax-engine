@@ -141,7 +141,7 @@ export class EmployeeContractsComponent implements OnInit {
           currency: value.currency.trim().toUpperCase(),
           is_primary: value.is_primary,
         },
-        ,
+        `ui-contract-${crypto.randomUUID()}`,
       )
       .subscribe({
         next: () => {
