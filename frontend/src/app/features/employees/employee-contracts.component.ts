@@ -21,10 +21,78 @@ import { moneyAmountValidator } from '../../shared/validators/payroll.validators
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="pf-panel pf-contracts">
-      <h2>Employment contracts</h2>
+      <div class="pf-contracts__header">
+        <h2>Employment contracts</h2>
+        <button type="button" class="pf-secondary-button" (click)="toggleForm()">
+          {{ showForm() ? 'Cancel' : 'Add contract' }}
+        </button>
+      </div>
 
       @if (error()) {
         <p class="pf-error" role="alert">{{ error() }}</p>
+      }
+
+      @if (showForm()) {
+        <form class="pf-contract-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <label>
+            Contract type
+            <select formControlName="contract_type">
+              @for (type of contractTypes(); track type.code) {
+                <option [value]="type.code">{{ type.label }}</option>
+              }
+            </select>
+          </label>
+          <label>
+            Pay frequency
+            <select formControlName="pay_frequency">
+              @for (freq of payFrequencies(); track freq.code) {
+                <option [value]="freq.code">{{ freq.label }}</option>
+              }
+            </select>
+          </label>
+          <label>
+            Annual salary
+            <input type="text" inputmode="decimal" formControlName="annual_salary" placeholder="30000.00" />
+            @if (showErrors(form.controls.annual_salary)) {
+              <span class="pf-field-error">Enter a positive amount with at most two decimal places.</span>
+            }
+          </label>
+          <label>
+            Weekly hours
+            <input type="text" inputmode="decimal" formControlName="weekly_hours" placeholder="37.5" />
+            @if (showErrors(form.controls.weekly_hours)) {
+              <span class="pf-field-error">Enter hours from 0 to 168 (up to two decimals).</span>
+            }
+          </label>
+          <label>
+            Effective from
+            <input type="date" formControlName="effective_from" />
+            @if (showErrors(form.controls.effective_from)) {
+              <span class="pf-field-error">Effective from is required.</span>
+            }
+          </label>
+          <label>
+            Effective to (optional)
+            <input type="date" formControlName="effective_to" />
+            @if (form.errors?.['effectiveToBeforeFrom']) {
+              <span class="pf-field-error">End date cannot be before the start date.</span>
+            }
+          </label>
+          <label>
+            Currency
+            <input type="text" formControlName="currency" maxlength="3" />
+            @if (showErrors(form.controls.currency)) {
+              <span class="pf-field-error">Use a three letter currency code.</span>
+            }
+          </label>
+          <label class="pf-checkbox">
+            <input type="checkbox" formControlName="is_primary" />
+            Primary contract
+          </label>
+          <div class="pf-contract-form__actions">
+            <button type="submit" [disabled]="saving()">{{ saving() ? 'Saving...' : 'Save contract' }}</button>
+          </div>
+        </form>
       }
 
       @if (loading()) {
