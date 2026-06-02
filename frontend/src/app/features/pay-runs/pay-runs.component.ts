@@ -11,6 +11,7 @@ import {
 
 import { ApiService, Employee, PayRun, PayRunCreate, PayRunSummary } from '../../core/services/api.service';
 import { PaginatorComponent } from '../../shared/components/paginator/paginator.component';
+import { BasisLabelPipe } from '../../shared/pipes/basis-label.pipe';
 import {
   integerValidator,
   moneyAmountValidator,
@@ -31,7 +32,7 @@ type AdjustmentForm = FormGroup<{
 @Component({
   selector: 'pf-pay-runs',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PaginatorComponent],
+  imports: [CommonModule, ReactiveFormsModule, PaginatorComponent, BasisLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="pf-page">
@@ -316,7 +317,7 @@ type AdjustmentForm = FormGroup<{
                     <td>{{ money(line.additional_earnings, line.currency) }}</td>
                     <td>
                       <code>{{ line.tax_code }}</code>
-                      <span class="pf-basis">{{ basisLabel(line.tax_basis) }}</span>
+                      <span class="pf-basis">{{ line.tax_basis | basisLabel }}</span>
                     </td>
                     <td>{{ money(line.taxable_pay, line.currency) }}</td>
                     <td>{{ money(line.paye_tax, line.currency) }}</td>
@@ -777,10 +778,6 @@ export class PayRunsComponent implements OnInit {
 
   shortHash(value: string | null): string {
     return value ? `${value.slice(0, 10)}...` : '-';
-  }
-
-  basisLabel(value: string): string {
-    return value === 'non_cumulative' ? 'W1/M1' : 'Cumulative';
   }
 
   selectRun(id: string): void {
