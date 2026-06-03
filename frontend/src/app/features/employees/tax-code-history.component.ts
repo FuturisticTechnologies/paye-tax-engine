@@ -1,12 +1,26 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
 
-import { ApiService, TaxCodeHistory } from '../../core/services/api.service';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+
+import { ApiService, TaxCodeHistory, TaxCodeHistoryCreate } from '../../core/services/api.service';
 import { BasisLabelPipe } from '../../shared/pipes/basis-label.pipe';
+import {
+  normalizeTaxCode,
+  taxCodeBasisValidator,
+  taxCodeValidator,
+} from '../../shared/validators/employee.validators';
+
+export const TAX_CODE_SOURCES = [
+  { value: 'manual', label: 'Manual' },
+  { value: 'hmrc_notice', label: 'HMRC notice' },
+  { value: 'p45', label: 'P45' },
+  { value: 'p46', label: 'P46' },
+];
 
 @Component({
   selector: 'pf-tax-code-history',
   standalone: true,
-  imports: [BasisLabelPipe],
+  imports: [ReactiveFormsModule, BasisLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="pf-panel pf-tax-history">
@@ -57,9 +71,69 @@ export class TaxCodeHistoryComponent implements OnInit {
   readonly history = signal<TaxCodeHistory[]>([]);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
+  readonly saving = signal(false);
+  readonly showForm = signal(false);
+  readonly sources = TAX_CODE_SOURCES;
+
+  readonly form = new FormGroup(
+    {
+      tax_code: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.maxLength(10), taxCodeValidator],
+      }),
+      tax_basis: new FormControl<'cumulative' | 'non_cumulative'>('cumulative', { nonNullable: true }),
+      source: new FormControl('manual', { nonNullable: true }),
+      notice_reference: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(80)] }),
+      effective_from: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    },
+    { validators: taxCodeBasisValidator },
+  );
 
   ngOnInit(): void {
     this.loadHistory();
+  }
+
+  showErrors(control: AbstractControl): boolean {
+    return control.invalid && (control.touched || control.dirty);
+  }
+
+  toggleForm(): void {
+    this.showForm.update((open) => !open);
+  }
+
+  submit(): void {
+    if (this.form.invalid || this.saving()) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    const value = this.form.getRawValue();
+    this.saving.set(true);
+    this.error.set(null);
+    this.api
+      .createTaxCodeHistory(
+        {
+          employee_id: this.employeeId(),
+          tax_code: normalizeTaxCode(value.tax_code),
+          tax_basis: value.tax_basis,
+          source: value.source as TaxCodeHistoryCreate['source'],
+          notice_reference: value.notice_reference.trim() || null,
+          effective_from: value.effective_from,
+        },
+        'ui-tax-code-' + crypto.randomUUID(),
+      )
+      .subscribe({
+        next: () => {
+          this.saving.set(false);
+          this.showForm.set(false);
+          this.form.reset({ tax_basis: 'cumulative', source: 'manual' });
+          this.loadHistory();
+        },
+        error: (err) => {
+          this.error.set(err?.error?.detail ?? err?.message ?? 'Could not record tax code');
+          this.saving.set(false);
+        },
+      });
   }
 
   loadHistory(): void {
