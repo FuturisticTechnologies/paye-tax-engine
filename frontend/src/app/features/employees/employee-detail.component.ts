@@ -5,13 +5,14 @@ import { Subscription } from 'rxjs';
 
 import { ApiService, Employee } from '../../core/services/api.service';
 import { EmployeeContractsComponent } from './employee-contracts.component';
+import { TaxCodeHistoryComponent } from './tax-code-history.component';
 
 export type DetailState = 'loading' | 'ready' | 'not-found' | 'error';
 
 @Component({
   selector: 'pf-employee-detail',
   standalone: true,
-  imports: [RouterLink, EmployeeContractsComponent],
+  imports: [RouterLink, EmployeeContractsComponent, TaxCodeHistoryComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="pf-page">
@@ -78,6 +79,7 @@ export type DetailState = 'loading' | 'ready' | 'not-found' | 'error';
             </div>
 
             <pf-employee-contracts [employeeId]="e.id" />
+            <pf-tax-code-history [employeeId]="e.id" />
           }
         }
       }
