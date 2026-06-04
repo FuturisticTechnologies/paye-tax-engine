@@ -24,10 +24,62 @@ export const TAX_CODE_SOURCES = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="pf-panel pf-tax-history">
-      <h2>Tax code history</h2>
+      <div class="pf-tax-history__header">
+        <h2>Tax code history</h2>
+        <button type="button" class="pf-secondary-button" (click)="toggleForm()">
+          {{ showForm() ? 'Cancel' : 'Add tax code' }}
+        </button>
+      </div>
 
       @if (error()) {
         <p class="pf-error" role="alert">{{ error() }}</p>
+      }
+
+      @if (showForm()) {
+        <form class="pf-tax-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <label>
+            Tax code
+            <input type="text" formControlName="tax_code" placeholder="1257L" />
+            @if (showErrors(form.controls.tax_code)) {
+              <span class="pf-field-error">Enter a valid tax code such as 1257L, BR or K475.</span>
+            }
+          </label>
+          <label>
+            Basis
+            <select formControlName="tax_basis">
+              <option value="cumulative">Cumulative</option>
+              <option value="non_cumulative">W1/M1</option>
+            </select>
+            @if (form.errors?.['basisMismatch']) {
+              <span class="pf-field-error">W1/M1 codes cannot use a cumulative basis.</span>
+            }
+          </label>
+          <label>
+            Source
+            <select formControlName="source">
+              @for (s of sources; track s.value) {
+                <option [value]="s.value">{{ s.label }}</option>
+              }
+            </select>
+          </label>
+          <label>
+            Notice reference (optional)
+            <input type="text" formControlName="notice_reference" />
+            @if (showErrors(form.controls.notice_reference)) {
+              <span class="pf-field-error">Reference can be at most 80 characters.</span>
+            }
+          </label>
+          <label>
+            Effective from
+            <input type="date" formControlName="effective_from" />
+            @if (showErrors(form.controls.effective_from)) {
+              <span class="pf-field-error">Effective from is required.</span>
+            }
+          </label>
+          <div class="pf-tax-form__actions">
+            <button type="submit" [disabled]="saving()">{{ saving() ? 'Saving...' : 'Save tax code' }}</button>
+          </div>
+        </form>
       }
 
       @if (loading()) {
