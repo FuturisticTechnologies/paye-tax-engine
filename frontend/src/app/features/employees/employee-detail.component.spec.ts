@@ -37,7 +37,8 @@ describe('EmployeeDetailComponent', () => {
   }
 
   beforeEach(async () => {
-    api = jasmine.createSpyObj<ApiService>('ApiService', ['getEmployee', 'listContracts', 'framework']);
+    api = jasmine.createSpyObj<ApiService>('ApiService', ['getEmployee', 'listContracts', 'framework', 'listTaxCodeHistory']);
+    api.listTaxCodeHistory.and.returnValue(of([]));
     api.listContracts.and.returnValue(of([]));
     api.framework.and.returnValue(of({ contract_types: [], pay_frequencies: [] } as unknown as PayrollFramework));
     await TestBed.configureTestingModule({
