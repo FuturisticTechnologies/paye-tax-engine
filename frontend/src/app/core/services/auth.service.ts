@@ -23,6 +23,7 @@ interface LoginPayload {
 
 const TOKEN_KEY = 'pf.accessToken';
 const TENANT_KEY = 'pf.tenantId';
+const PERMISSIONS_KEY = 'pf.permissions';
 const TOKEN_EXPIRY_SKEW_MS = 5_000;
 
 @Injectable({ providedIn: 'root' })
@@ -31,6 +32,7 @@ export class AuthService {
   private readonly base = environment.apiBaseUrl;
 
   readonly authenticated = signal(this.hasCurrentStoredToken());
+  readonly permissions = signal<string[]>(this.hasCurrentStoredToken() ? this.readStoredPermissions() : []);
 
   token(): string | null {
     const token = localStorage.getItem(TOKEN_KEY);
@@ -72,12 +74,25 @@ export class AuthService {
   private clearStoredSession(): void {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(TENANT_KEY);
+    localStorage.removeItem(PERMISSIONS_KEY);
+    this.permissions.set([]);
   }
 
   private storeToken(token: TokenResponse): void {
     localStorage.setItem(TOKEN_KEY, token.access_token);
     localStorage.setItem(TENANT_KEY, token.tenant_id);
+    localStorage.setItem(PERMISSIONS_KEY, JSON.stringify(token.permissions ?? []));
+    this.permissions.set(token.permissions ?? []);
     this.authenticated.set(true);
+  }
+
+  private readStoredPermissions(): string[] {
+    try {
+      const parsed: unknown = JSON.parse(localStorage.getItem(PERMISSIONS_KEY) ?? '[]');
+      return Array.isArray(parsed) ? parsed.filter((p): p is string => typeof p === 'string') : [];
+    } catch {
+      return [];
+    }
   }
 
   private hasCurrentStoredToken(): boolean {
