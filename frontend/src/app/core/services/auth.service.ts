@@ -51,6 +51,11 @@ export class AuthService {
     return localStorage.getItem(TENANT_KEY);
   }
 
+  /** True when the signed-in user holds the permission code (superusers carry all codes). */
+  hasPermission(code: string): boolean {
+    return this.permissions().includes(code);
+  }
+
   isAuthenticated(): boolean {
     return this.token() !== null;
   }
