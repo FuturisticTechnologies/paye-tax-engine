@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import {
   AbstractControl,
   FormArray,
@@ -10,6 +10,7 @@ import {
 } from '@angular/forms';
 
 import { ApiService, Employee, PayRun, PayRunCreate, PayRunSummary } from '../../core/services/api.service';
+import { AuthService } from '../../core/services/auth.service';
 import { PaginatorComponent } from '../../shared/components/paginator/paginator.component';
 import { BasisLabelPipe } from '../../shared/pipes/basis-label.pipe';
 import {
@@ -193,7 +194,10 @@ type AdjustmentForm = FormGroup<{
             <p class="pf-error">{{ error() }}</p>
           }
 
-          <button type="submit" [disabled]="form.invalid || saving()">
+          @if (!canRun()) {
+            <p class="pf-muted">You need the payroll:run permission to calculate a run.</p>
+          }
+          <button type="submit" [disabled]="form.invalid || saving() || !canRun()">
             {{ saving() ? 'Calculating...' : 'Calculate run' }}
           </button>
         </form>
@@ -617,6 +621,9 @@ type AdjustmentForm = FormGroup<{
 })
 export class PayRunsComponent implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly auth = inject(AuthService);
+
+  readonly canRun = computed(() => this.auth.hasPermission('payroll:run'));
 
   readonly employees = signal<Employee[]>([]);
   readonly payRuns = signal<PayRunSummary[]>([]);
@@ -701,6 +708,9 @@ export class PayRunsComponent implements OnInit {
   }
 
   createRun(): void {
+    if (!this.canRun()) {
+      return;
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
