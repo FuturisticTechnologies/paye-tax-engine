@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 
 import { ApiService, TaxCodeHistory } from '../../core/services/api.service';
+import { AuthService } from '../../core/services/auth.service';
 import { TaxCodeHistoryComponent } from './tax-code-history.component';
 
 const ENTRY: TaxCodeHistory = {
@@ -32,7 +33,10 @@ describe('TaxCodeHistoryComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [TaxCodeHistoryComponent],
-      providers: [{ provide: ApiService, useValue: api }],
+      providers: [
+        { provide: ApiService, useValue: api },
+        { provide: AuthService, useValue: { hasPermission: () => true } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TaxCodeHistoryComponent);
