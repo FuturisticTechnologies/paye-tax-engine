@@ -2,11 +2,12 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { AuthService } from './core/services/auth.service';
+import { CanDirective } from './shared/directives/can.directive';
 
 @Component({
   selector: 'pf-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, CanDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="pf-shell">
@@ -23,13 +24,13 @@ import { AuthService } from './core/services/auth.service';
           <a routerLink="/" routerLinkActive="pf-nav__item--active" [routerLinkActiveOptions]="{ exact: true }" class="pf-nav__item">
             Dashboard
           </a>
-          <a routerLink="/employees" routerLinkActive="pf-nav__item--active" class="pf-nav__item">
+          <a *pfCan="'employees:read'" routerLink="/employees" routerLinkActive="pf-nav__item--active" class="pf-nav__item">
             Employees
           </a>
           <a routerLink="/framework" routerLinkActive="pf-nav__item--active" class="pf-nav__item">
             Payroll framework
           </a>
-          <a routerLink="/pay-runs" routerLinkActive="pf-nav__item--active" class="pf-nav__item">
+          <a *pfCan="'payroll:read'" routerLink="/pay-runs" routerLinkActive="pf-nav__item--active" class="pf-nav__item">
             Payroll runs
           </a>
           <a routerLink="/health" routerLinkActive="pf-nav__item--active" class="pf-nav__item">

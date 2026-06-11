@@ -18,6 +18,16 @@ describe('AppComponent', () => {
     expect(app).toBeTruthy();
   });
 
+  it('hides navigation links the user has no permission for', () => {
+    localStorage.clear();
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const text: string = fixture.nativeElement.textContent;
+    expect(text).not.toContain('Payroll runs');
+    expect(text).not.toContain('Employees');
+    expect(text).toContain('System health');
+  });
+
   it('should render the brand', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
