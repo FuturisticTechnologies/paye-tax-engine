@@ -26,7 +26,7 @@ export const authTokenInterceptor: HttpInterceptorFn = (req, next) => {
 
   if (!token) {
     auth.logout();
-    void router.navigateByUrl('/login');
+    void router.navigate(['/login'], { queryParams: { returnUrl: router.url } });
     return throwError(
       () =>
         new HttpErrorResponse({
@@ -49,7 +49,7 @@ export const authTokenInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((error: unknown) => {
       if (error instanceof HttpErrorResponse && error.status === 401) {
         auth.logout();
-        void router.navigateByUrl('/login');
+        void router.navigate(['/login'], { queryParams: { returnUrl: router.url } });
       }
       return throwError(() => error);
     }),
