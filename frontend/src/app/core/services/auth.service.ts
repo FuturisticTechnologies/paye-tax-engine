@@ -21,6 +21,7 @@ interface LoginPayload {
   password: string;
 }
 
+const STORAGE_PREFIX = 'pf.';
 const TOKEN_KEY = 'pf.accessToken';
 const TENANT_KEY = 'pf.tenantId';
 const PERMISSIONS_KEY = 'pf.permissions';
@@ -77,10 +78,14 @@ export class AuthService {
   }
 
   private clearStoredSession(): void {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(TENANT_KEY);
-    localStorage.removeItem(PERMISSIONS_KEY);
+    // Remove every app-owned key (pf.*) so nothing from the session lingers.
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(STORAGE_PREFIX)) {
+        localStorage.removeItem(key);
+      }
+    }
     this.permissions.set([]);
+    this.expiresAt.set(null);
   }
 
   private storeToken(token: TokenResponse): void {
