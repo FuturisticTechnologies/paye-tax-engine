@@ -33,6 +33,8 @@ export class AuthService {
   private readonly base = environment.apiBaseUrl;
 
   readonly authenticated = signal(this.hasCurrentStoredToken());
+  /** Access token expiry as epoch milliseconds, or null when signed out. */
+  readonly expiresAt = signal<number | null>(this.storedExpiry());
   readonly permissions = signal<string[]>(this.hasCurrentStoredToken() ? this.readStoredPermissions() : []);
 
   token(): string | null {
@@ -93,7 +95,14 @@ export class AuthService {
     localStorage.setItem(TENANT_KEY, token.tenant_id);
     localStorage.setItem(PERMISSIONS_KEY, JSON.stringify(token.permissions ?? []));
     this.permissions.set(token.permissions ?? []);
+    this.expiresAt.set(this.storedExpiry());
     this.authenticated.set(true);
+  }
+
+  private storedExpiry(): number | null {
+    const token = localStorage.getItem(TOKEN_KEY);
+    const exp = token ? this.decodeJwtPayload(token)?.exp : undefined;
+    return exp ? exp * 1000 : null;
   }
 
   private readStoredPermissions(): string[] {
