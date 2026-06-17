@@ -9,6 +9,7 @@ const PROTECTED_API_PATHS = [
   '/tenants',
   '/employees',
   '/employment-contracts',
+  '/tax-code-history',
   '/pay-runs',
   '/framework',
 ];
