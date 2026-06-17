@@ -95,3 +95,22 @@ Data residency target: UK region or equivalent customer-approved hosting.
 | M9 | SSO/OIDC and MFA for privileged roles |
 | M11 | Penetration test and remediation |
 | M12 | Threat model review and disaster recovery exercise |
+
+## 5. Browser Session Storage
+
+The Angular app keeps the access token, tenant id and permission list in
+`localStorage` under `pf.*` keys, and clears every `pf.*` key on sign-out or
+when the token is found to be expired.
+
+Trade-off: `localStorage` is readable by any script running on the page, so an
+XSS flaw would expose the token. It is accepted for now because the CSP from M2
+limits script sources and it keeps the SPA stateless across reloads. The
+alternative (an `HttpOnly`, `SameSite` cookie issued by the API) needs backend
+session support and is tracked with the M9 SSO work.
+
+The login response includes a `refresh_token`, but the API has no endpoint that
+exchanges it for a new access token, so the UI does not store or use it. When
+the access token is within five minutes of expiry the app shows a
+"session about to expire" notice; the user then signs in again and is returned
+to the page they were on (`returnUrl`). Silent refresh should be added together
+with a backend refresh endpoint.
