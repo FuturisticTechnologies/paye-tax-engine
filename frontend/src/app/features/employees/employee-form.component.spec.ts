@@ -59,6 +59,20 @@ describe('EmployeeFormComponent', () => {
     expect(navigate).toHaveBeenCalledWith(['/employees']);
   });
 
+  it('flattens FastAPI validation errors into readable text', () => {
+    api.createEmployee.and.returnValue(
+      throwError(() => ({
+        status: 422,
+        error: { detail: [{ loc: ['body', 'email'], msg: 'value is not a valid email address' }] },
+      })),
+    );
+    fillValid();
+
+    component.submit();
+
+    expect(component.error()).toBe('email: value is not a valid email address');
+  });
+
   it('shows the API error and stays on the form when creation fails', () => {
     api.createEmployee.and.returnValue(throwError(() => ({ error: { detail: 'Duplicate NI number' } })));
     fillValid();
