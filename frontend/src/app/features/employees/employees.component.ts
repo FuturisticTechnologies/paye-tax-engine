@@ -5,6 +5,7 @@ import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 
 import { ApiService, Employee } from '../../core/services/api.service';
+import { errorMessage } from '../../core/errors/error-message';
 import { CanDirective } from '../../shared/directives/can.directive';
 import { PaginatorComponent } from '../../shared/components/paginator/paginator.component';
 
@@ -333,7 +334,7 @@ export class EmployeesComponent implements OnInit {
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(err?.message ?? 'Unknown error');
+        this.error.set(errorMessage(err, 'Unknown error'));
         this.loading.set(false);
       },
     });
