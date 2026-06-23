@@ -10,6 +10,7 @@ import {
 } from '@angular/forms';
 
 import { ApiService, Employee, PayRun, PayRunCreate, PayRunSummary } from '../../core/services/api.service';
+import { errorMessage } from '../../core/errors/error-message';
 import { AuthService } from '../../core/services/auth.service';
 import { PaginatorComponent } from '../../shared/components/paginator/paginator.component';
 import { BasisLabelPipe } from '../../shared/pipes/basis-label.pipe';
@@ -744,7 +745,7 @@ export class PayRunsComponent implements OnInit {
         this.loadRuns();
       },
       error: (err) => {
-        this.error.set(err?.error?.detail ?? err?.message ?? 'Could not calculate pay run');
+        this.error.set(errorMessage(err, 'Could not calculate pay run'));
         this.saving.set(false);
       },
     });
@@ -799,7 +800,7 @@ export class PayRunsComponent implements OnInit {
         this.loadingRunId.set(null);
       },
       error: (err) => {
-        this.error.set(err?.error?.detail ?? err?.message ?? 'Could not load pay run evidence');
+        this.error.set(errorMessage(err, 'Could not load pay run evidence'));
         this.loadingRunId.set(null);
       },
     });
@@ -821,7 +822,7 @@ export class PayRunsComponent implements OnInit {
         }
       },
       error: (err) => {
-        this.error.set(err?.message ?? 'Could not load payroll runs');
+        this.error.set(errorMessage(err, 'Could not load payroll runs'));
         this.loading.set(false);
       },
     });
@@ -830,7 +831,7 @@ export class PayRunsComponent implements OnInit {
   private loadEmployees(): void {
     this.api.listEmployees({ limit: 500 }).subscribe({
       next: (employees) => this.employees.set(employees),
-      error: (err) => this.error.set(err?.message ?? 'Could not load employees'),
+      error: (err) => this.error.set(errorMessage(err, 'Could not load employees')),
     });
   }
 }
