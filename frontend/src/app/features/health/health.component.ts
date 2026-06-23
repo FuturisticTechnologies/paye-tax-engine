@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, signal, inject } from '@ang
 import { CommonModule } from '@angular/common';
 
 import { ApiService, HealthStatus } from '../../core/services/api.service';
+import { errorMessage } from '../../core/errors/error-message';
 
 @Component({
   selector: 'pf-health',
@@ -78,7 +79,7 @@ export class HealthComponent implements OnInit {
   ngOnInit(): void {
     this.api.health().subscribe({
       next: (s) => this.status.set(s),
-      error: (err) => this.error.set(err?.message ?? 'Unknown error'),
+      error: (err) => this.error.set(errorMessage(err, 'Unknown error')),
     });
   }
 }

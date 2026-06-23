@@ -8,6 +8,7 @@ import {
   PayrollFramework,
   Tenant,
 } from '../../core/services/api.service';
+import { errorMessage } from '../../core/errors/error-message';
 
 @Component({
   selector: 'pf-dashboard',
@@ -111,22 +112,22 @@ export class DashboardComponent implements OnInit {
   ngOnInit(): void {
     this.api.milestone().subscribe({
       next: (m) => this.milestone.set(m),
-      error: (err) => this.error.set(err?.message ?? 'Unknown milestone error'),
+      error: (err) => this.error.set(errorMessage(err, 'Unknown milestone error')),
     });
 
     this.api.listTenants().subscribe({
       next: (tenants) => this.tenants.set(tenants),
-      error: (err) => this.error.set(err?.message ?? 'Unknown tenant error'),
+      error: (err) => this.error.set(errorMessage(err, 'Unknown tenant error')),
     });
 
     this.api.framework().subscribe({
       next: (framework) => this.framework.set(framework),
-      error: (err) => this.error.set(err?.message ?? 'Unknown framework error'),
+      error: (err) => this.error.set(errorMessage(err, 'Unknown framework error')),
     });
 
     this.api.listPayRuns().subscribe({
       next: (runs) => this.payRuns.set(runs),
-      error: (err) => this.error.set(err?.message ?? 'Unknown payroll error'),
+      error: (err) => this.error.set(errorMessage(err, 'Unknown payroll error')),
     });
   }
 }
