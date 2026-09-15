@@ -12,6 +12,7 @@ from app.core.paye import (
     TAX_BASIS_NON_CUMULATIVE,
     infer_tax_basis,
     normalize_tax_code,
+    parse_tax_code,
 )
 
 TaxBasis = Literal["cumulative", "non_cumulative"]
@@ -38,6 +39,17 @@ class TaxCodeHistoryCreate(BaseModel):
             self.tax_basis = infer_tax_basis(self.tax_code)
         if self.tax_basis not in {TAX_BASIS_CUMULATIVE, TAX_BASIS_NON_CUMULATIVE}:
             raise ValueError("Unsupported tax basis")
+        return self
+
+    @model_validator(mode="after")
+    def _basis_agrees_with_code(self) -> TaxCodeHistoryCreate:
+        details = parse_tax_code(self.tax_code)
+        carries_basis_marker = details.base_code != details.tax_code
+        if carries_basis_marker and self.tax_basis == TAX_BASIS_CUMULATIVE:
+            raise ValueError(
+                f"{self.tax_code} is a week 1/month 1 code and cannot be applied "
+                "on a cumulative basis"
+            )
         return self
 
 
