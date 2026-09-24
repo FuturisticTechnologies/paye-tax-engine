@@ -1,8 +1,21 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
-import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormArray,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 
 import { ApiService, Employee, PayRun, PayRunCreate, PayRunSummary } from '../../core/services/api.service';
+import {
+  integerValidator,
+  moneyAmountValidator,
+  notBlankValidator,
+  payPeriodValidator,
+} from '../../shared/validators/payroll.validators';
 
 type AdjustmentForm = FormGroup<{
   employee_id: FormControl<string>;
@@ -35,10 +48,20 @@ type AdjustmentForm = FormGroup<{
             <label>
               Tax year
               <input type="number" formControlName="tax_year" />
+              @if (showErrors(form.controls.tax_year)) {
+                <span class="pf-field-error">Enter a whole year between 2000 and 2100.</span>
+              }
             </label>
             <label>
               Period
               <input type="number" formControlName="period_number" />
+              @if (showErrors(form.controls.period_number)) {
+                <span class="pf-field-error">Enter a whole period number from 1.</span>
+              } @else if (form.errors?.['periodExceedsFrequency']; as limit) {
+                <span class="pf-field-error">
+                  {{ frequencyLabel(limit.frequency) }} runs have at most {{ limit.max }} periods.
+                </span>
+              }
             </label>
             <label>
               Frequency
@@ -52,14 +75,25 @@ type AdjustmentForm = FormGroup<{
             <label>
               Period start
               <input type="date" formControlName="period_start" />
+              @if (showErrors(form.controls.period_start)) {
+                <span class="pf-field-error">Period start is required.</span>
+              }
             </label>
             <label>
               Period end
               <input type="date" formControlName="period_end" />
+              @if (showErrors(form.controls.period_end)) {
+                <span class="pf-field-error">Period end is required.</span>
+              } @else if (form.errors?.['periodEndBeforeStart']) {
+                <span class="pf-field-error">Period end cannot be before period start.</span>
+              }
             </label>
             <label>
               Payment date
               <input type="date" formControlName="payment_date" />
+              @if (showErrors(form.controls.payment_date)) {
+                <span class="pf-field-error">Payment date is required.</span>
+              }
             </label>
             <label class="pf-form__wide">
               Employee scope
@@ -98,6 +132,9 @@ type AdjustmentForm = FormGroup<{
                       </option>
                     }
                   </select>
+                  @if (showErrors(adjustment.controls.employee_id)) {
+                    <span class="pf-field-error">Select an employee.</span>
+                  }
                 </label>
                 <label>
                   Type
@@ -109,14 +146,25 @@ type AdjustmentForm = FormGroup<{
                 <label>
                   Code
                   <input type="text" formControlName="code" placeholder="BONUS" />
+                  @if (showErrors(adjustment.controls.code)) {
+                    <span class="pf-field-error">{{ textError(adjustment.controls.code, 'Code', 40) }}</span>
+                  }
                 </label>
                 <label>
                   Description
                   <input type="text" formControlName="description" placeholder="Monthly bonus" />
+                  @if (showErrors(adjustment.controls.description)) {
+                    <span class="pf-field-error">
+                      {{ textError(adjustment.controls.description, 'Description', 255) }}
+                    </span>
+                  }
                 </label>
                 <label>
                   Amount
                   <input type="number" min="0.01" step="0.01" formControlName="amount" />
+                  @if (showErrors(adjustment.controls.amount)) {
+                    <span class="pf-field-error">{{ amountError(adjustment.controls.amount) }}</span>
+                  }
                 </label>
                 <div class="pf-adjustment-row__flags">
                   <label class="pf-check">
@@ -345,6 +393,16 @@ type AdjustmentForm = FormGroup<{
       .pf-error {
         color: var(--pf-color-danger);
         margin: 0;
+      }
+
+      .pf-field-error {
+        color: var(--pf-color-danger);
+        font-size: 11px;
+      }
+
+      input.ng-invalid.ng-touched,
+      select.ng-invalid.ng-touched {
+        border-color: var(--pf-color-danger);
       }
 
       .pf-grid {
@@ -613,11 +671,11 @@ export class PayRunsComponent implements OnInit {
   readonly form = new FormGroup({
     tax_year: new FormControl(2026, {
       nonNullable: true,
-      validators: [Validators.required, Validators.min(2000), Validators.max(2100)],
+      validators: [Validators.required, Validators.min(2000), Validators.max(2100), integerValidator],
     }),
     period_number: new FormControl(6, {
       nonNullable: true,
-      validators: [Validators.required, Validators.min(1), Validators.max(53)],
+      validators: [Validators.required, Validators.min(1), Validators.max(53), integerValidator],
     }),
     pay_frequency: new FormControl('monthly', {
       nonNullable: true,
@@ -639,7 +697,7 @@ export class PayRunsComponent implements OnInit {
       nonNullable: true,
     }),
     adjustments: new FormArray<AdjustmentForm>([]),
-  });
+  }, { validators: payPeriodValidator() });
 
   ngOnInit(): void {
     this.loadRuns();
@@ -663,15 +721,15 @@ export class PayRunsComponent implements OnInit {
         }),
         code: new FormControl('', {
           nonNullable: true,
-          validators: [Validators.required, Validators.maxLength(40)],
+          validators: [Validators.required, notBlankValidator, Validators.maxLength(40)],
         }),
         description: new FormControl('', {
           nonNullable: true,
-          validators: [Validators.required, Validators.maxLength(255)],
+          validators: [Validators.required, notBlankValidator, Validators.maxLength(255)],
         }),
         amount: new FormControl('', {
           nonNullable: true,
-          validators: [Validators.required, Validators.min(0.01)],
+          validators: [Validators.required, moneyAmountValidator],
         }),
         taxable: new FormControl(true, { nonNullable: true }),
         pensionable: new FormControl(true, { nonNullable: true }),
@@ -685,6 +743,7 @@ export class PayRunsComponent implements OnInit {
 
   createRun(): void {
     if (this.form.invalid) {
+      this.form.markAllAsTouched();
       return;
     }
     const raw = this.form.getRawValue();
@@ -720,6 +779,35 @@ export class PayRunsComponent implements OnInit {
         this.saving.set(false);
       },
     });
+  }
+
+  showErrors(control: AbstractControl): boolean {
+    return control.invalid && (control.touched || control.dirty);
+  }
+
+  frequencyLabel(code: string): string {
+    const label = code.replace('_', ' ');
+    return label.charAt(0).toUpperCase() + label.slice(1);
+  }
+
+  textError(control: AbstractControl, field: string, maxLength: number): string {
+    if (control.hasError('maxlength')) {
+      return `${field} must be ${maxLength} characters or fewer.`;
+    }
+    return `${field} is required.`;
+  }
+
+  amountError(control: AbstractControl): string {
+    if (control.hasError('required')) {
+      return 'Amount is required.';
+    }
+    if (control.hasError('moneyFormat')) {
+      return 'Use a number with at most 2 decimal places.';
+    }
+    if (control.hasError('moneyMin')) {
+      return 'Amount must be at least 0.01.';
+    }
+    return 'Amount is too large.';
   }
 
   money(value: string, currency: string): string {
