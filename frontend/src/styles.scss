@@ -67,3 +67,15 @@ button {
   gap: 16px;
   align-items: flex-start;
 }
+
+/* ---- Text helpers ---- */
+
+.pf-muted {
+  color: var(--pf-color-ink-muted);
+  margin: 0;
+}
+
+.pf-error {
+  color: var(--pf-color-danger);
+  margin: 0;
+}
