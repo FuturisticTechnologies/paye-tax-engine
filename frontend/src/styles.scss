@@ -50,3 +50,20 @@ a {
 button {
   font-family: inherit;
 }
+
+/* ---- Shared page layout ---- */
+
+.pf-page {
+  max-width: 1180px;
+
+  h1 {
+    margin: 0 0 4px;
+  }
+}
+
+.pf-page__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+}
