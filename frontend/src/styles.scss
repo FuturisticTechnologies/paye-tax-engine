@@ -129,3 +129,35 @@ button {
   border-left: 4px solid var(--pf-color-danger);
   color: var(--pf-color-danger);
 }
+
+/* ---- Tables ---- */
+
+.pf-table-wrap {
+  overflow-x: auto;
+}
+
+.pf-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 11px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--pf-color-border);
+    font-size: 13px;
+  }
+
+  th {
+    background: #f1f5f9;
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--pf-color-ink-muted);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+}
