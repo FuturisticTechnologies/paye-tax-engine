@@ -365,34 +365,9 @@ type AdjustmentForm = FormGroup<{
   `,
   styles: [
     `
-      .pf-page {
-        max-width: 1180px;
-      }
-
-      .pf-page__header {
-        display: flex;
-        justify-content: space-between;
-        gap: 16px;
-        align-items: flex-start;
-      }
-
-      h1 {
-        margin: 0 0 4px;
-      }
-
       h2 {
         margin: 0 0 14px;
         font-size: 15px;
-      }
-
-      .pf-muted {
-        color: var(--pf-color-ink-muted);
-        margin: 0;
-      }
-
-      .pf-error {
-        color: var(--pf-color-danger);
-        margin: 0;
       }
 
       .pf-field-error {
@@ -410,15 +385,6 @@ type AdjustmentForm = FormGroup<{
         grid-template-columns: minmax(320px, 1fr) minmax(280px, 0.9fr);
         gap: 16px;
         margin-top: 22px;
-      }
-
-      .pf-panel {
-        margin-top: 22px;
-        background: var(--pf-color-surface);
-        border: 1px solid var(--pf-color-border);
-        border-radius: var(--pf-radius);
-        padding: 18px 20px;
-        box-shadow: var(--pf-shadow);
       }
 
       .pf-grid .pf-panel {
@@ -587,31 +553,12 @@ type AdjustmentForm = FormGroup<{
         overflow-wrap: anywhere;
       }
 
-      .pf-table-wrap {
-        overflow-x: auto;
-      }
-
       .pf-table {
         min-width: 1120px;
-        width: 100%;
-        border-collapse: collapse;
 
         th,
         td {
-          padding: 11px 12px;
-          text-align: left;
-          border-bottom: 1px solid var(--pf-color-border);
-          font-size: 13px;
           white-space: nowrap;
-        }
-
-        th {
-          background: #f1f5f9;
-          font-weight: 600;
-          font-size: 11px;
-          text-transform: uppercase;
-          letter-spacing: 0.04em;
-          color: var(--pf-color-ink-muted);
         }
       }
 
