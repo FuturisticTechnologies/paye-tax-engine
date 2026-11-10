@@ -125,6 +125,17 @@ export class EmployeesComponent implements OnInit {
   readonly sortKey = signal<SortKey>('name');
   readonly sortDirection = signal<SortDirection>('asc');
 
+  readonly visibleEmployees = computed(() => {
+    const term = this.searchTerm().trim().toLowerCase();
+    if (!term) {
+      return this.employees();
+    }
+    return this.employees().filter((e) =>
+      [`${e.first_name} ${e.last_name}`, e.email, e.employee_number, e.national_insurance_number]
+        .some((value) => value.toLowerCase().includes(term)),
+    );
+  });
+
   ngOnInit(): void {
     this.api.listEmployees().subscribe({
       next: (list) => {
