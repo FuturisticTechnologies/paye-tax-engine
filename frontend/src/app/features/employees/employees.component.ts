@@ -15,6 +15,13 @@ export type SortKey =
 
 export type SortDirection = 'asc' | 'desc';
 
+function sortValue(e: Employee, key: SortKey): string {
+  if (key === 'name') {
+    return `${e.last_name} ${e.first_name}`.toLowerCase();
+  }
+  return (e[key] ?? '').toString().toLowerCase();
+}
+
 @Component({
   selector: 'pf-employees',
   standalone: true,
@@ -132,7 +139,7 @@ export class EmployeesComponent implements OnInit {
   readonly visibleEmployees = computed(() => {
     const term = this.searchTerm().trim().toLowerCase();
     const status = this.statusFilter();
-    return this.employees().filter((e) => {
+    const matches = this.employees().filter((e) => {
       if (status !== 'all' && e.employment_status !== status) {
         return false;
       }
@@ -142,7 +149,20 @@ export class EmployeesComponent implements OnInit {
       return [`${e.first_name} ${e.last_name}`, e.email, e.employee_number, e.national_insurance_number]
         .some((value) => value.toLowerCase().includes(term));
     });
+
+    const key = this.sortKey();
+    const factor = this.sortDirection() === 'asc' ? 1 : -1;
+    return [...matches].sort((a, b) => factor * sortValue(a, key).localeCompare(sortValue(b, key)));
   });
+
+  toggleSort(key: SortKey): void {
+    if (this.sortKey() === key) {
+      this.sortDirection.update((dir) => (dir === 'asc' ? 'desc' : 'asc'));
+      return;
+    }
+    this.sortKey.set(key);
+    this.sortDirection.set('asc');
+  }
 
   ngOnInit(): void {
     this.api.listEmployees().subscribe({
