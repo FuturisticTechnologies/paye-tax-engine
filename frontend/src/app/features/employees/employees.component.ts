@@ -51,6 +51,26 @@ function sortValue(e: Employee, key: SortKey): string {
           </p>
         </div>
       } @else {
+        <div class="pf-toolbar">
+          <input
+            type="search"
+            class="pf-search"
+            placeholder="Search name, email, employee no. or NI"
+            aria-label="Search employees"
+            (input)="onSearch($any($event.target).value)"
+          />
+          <select
+            class="pf-status-filter"
+            aria-label="Filter by employment status"
+            (change)="setStatus($any($event.target).value)"
+          >
+            <option value="all">All statuses</option>
+            @for (status of statuses(); track status) {
+              <option [value]="status">{{ status }}</option>
+            }
+          </select>
+        </div>
+
         <div class="pf-table-wrap">
           <table class="pf-table">
             <thead>
