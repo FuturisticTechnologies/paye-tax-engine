@@ -1,4 +1,6 @@
 import { CommonModule } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 
 import { ApiService, Employee } from '../../core/services/api.service';
@@ -122,6 +124,7 @@ function sortValue(e: Employee, key: SortKey): string {
 })
 export class EmployeesComponent implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly searchInput$ = new Subject<string>();
 
   readonly employees = signal<Employee[]>([]);
   readonly loading = signal(true);
@@ -154,6 +157,20 @@ export class EmployeesComponent implements OnInit {
     const factor = this.sortDirection() === 'asc' ? 1 : -1;
     return [...matches].sort((a, b) => factor * sortValue(a, key).localeCompare(sortValue(b, key)));
   });
+
+  constructor() {
+    this.searchInput$
+      .pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed())
+      .subscribe((term) => this.searchTerm.set(term));
+  }
+
+  onSearch(term: string): void {
+    this.searchInput$.next(term);
+  }
+
+  setStatus(status: string): void {
+    this.statusFilter.set(status);
+  }
 
   toggleSort(key: SortKey): void {
     if (this.sortKey() === key) {
