@@ -75,18 +75,18 @@ function sortValue(e: Employee, key: SortKey): string {
           <table class="pf-table">
             <thead>
               <tr>
-                <th>Employee</th>
-                <th>Email</th>
-                <th>Employee no.</th>
-                <th>NI</th>
-                <th>Tax</th>
-                <th>Status</th>
-                <th>Start date</th>
-                <th>Role</th>
+                @for (col of columns; track col.key) {
+                  <th [attr.aria-sort]="ariaSort(col.key)">
+                    <button type="button" class="pf-sort" (click)="toggleSort(col.key)">
+                      {{ col.label }}
+                      <span aria-hidden="true">{{ sortIndicator(col.key) }}</span>
+                    </button>
+                  </th>
+                }
               </tr>
             </thead>
             <tbody>
-              @for (e of employees(); track e.id) {
+              @for (e of visibleEmployees(); track e.id) {
                 <tr>
                   <td>{{ e.first_name }} {{ e.last_name }}</td>
                   <td>{{ e.email }}</td>
@@ -190,6 +190,31 @@ export class EmployeesComponent implements OnInit {
 
   setStatus(status: string): void {
     this.statusFilter.set(status);
+  }
+
+  readonly columns: { key: SortKey; label: string }[] = [
+    { key: 'name', label: 'Employee' },
+    { key: 'email', label: 'Email' },
+    { key: 'employee_number', label: 'Employee no.' },
+    { key: 'national_insurance_number', label: 'NI' },
+    { key: 'tax_code', label: 'Tax' },
+    { key: 'employment_status', label: 'Status' },
+    { key: 'employment_start_date', label: 'Start date' },
+    { key: 'job_title', label: 'Role' },
+  ];
+
+  ariaSort(key: SortKey): 'ascending' | 'descending' | 'none' {
+    if (this.sortKey() !== key) {
+      return 'none';
+    }
+    return this.sortDirection() === 'asc' ? 'ascending' : 'descending';
+  }
+
+  sortIndicator(key: SortKey): string {
+    if (this.sortKey() !== key) {
+      return '';
+    }
+    return this.sortDirection() === 'asc' ? '▲' : '▼';
   }
 
   toggleSort(key: SortKey): void {
