@@ -71,6 +71,12 @@ function sortValue(e: Employee, key: SortKey): string {
           </select>
         </div>
 
+        @if (visibleEmployees().length === 0) {
+          <div class="pf-empty">
+            <p>No employees match your search.</p>
+            <p class="pf-muted">Try a different search term or clear the status filter.</p>
+          </div>
+        } @else {
         <div class="pf-table-wrap">
           <table class="pf-table">
             <thead>
@@ -101,6 +107,7 @@ function sortValue(e: Employee, key: SortKey): string {
             </tbody>
           </table>
         </div>
+        }
       }
     </section>
   `,
