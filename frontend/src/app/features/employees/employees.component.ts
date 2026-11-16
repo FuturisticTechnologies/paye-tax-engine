@@ -77,36 +77,36 @@ function sortValue(e: Employee, key: SortKey): string {
             <p class="pf-muted">Try a different search term or clear the status filter.</p>
           </div>
         } @else {
-        <div class="pf-table-wrap">
-          <table class="pf-table">
-            <thead>
-              <tr>
-                @for (col of columns; track col.key) {
-                  <th [attr.aria-sort]="ariaSort(col.key)">
-                    <button type="button" class="pf-sort" (click)="toggleSort(col.key)">
-                      {{ col.label }}
-                      <span aria-hidden="true">{{ sortIndicator(col.key) }}</span>
-                    </button>
-                  </th>
-                }
-              </tr>
-            </thead>
-            <tbody>
-              @for (e of visibleEmployees(); track e.id) {
+          <div class="pf-table-wrap">
+            <table class="pf-table">
+              <thead>
                 <tr>
-                  <td>{{ e.first_name }} {{ e.last_name }}</td>
-                  <td>{{ e.email }}</td>
-                  <td><code>{{ e.employee_number }}</code></td>
-                  <td><code>{{ e.national_insurance_number }} / {{ e.ni_category }}</code></td>
-                  <td><code>{{ e.tax_code }}</code></td>
-                  <td>{{ e.employment_status }}</td>
-                  <td>{{ e.employment_start_date }}</td>
-                  <td>{{ e.job_title ?? '-' }}</td>
+                  @for (col of columns; track col.key) {
+                    <th [attr.aria-sort]="ariaSort(col.key)">
+                      <button type="button" class="pf-sort" (click)="toggleSort(col.key)">
+                        {{ col.label }}
+                        <span aria-hidden="true">{{ sortIndicator(col.key) }}</span>
+                      </button>
+                    </th>
+                  }
                 </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                @for (e of visibleEmployees(); track e.id) {
+                  <tr>
+                    <td>{{ e.first_name }} {{ e.last_name }}</td>
+                    <td>{{ e.email }}</td>
+                    <td><code>{{ e.employee_number }}</code></td>
+                    <td><code>{{ e.national_insurance_number }} / {{ e.ni_category }}</code></td>
+                    <td><code>{{ e.tax_code }}</code></td>
+                    <td>{{ e.employment_status }}</td>
+                    <td>{{ e.employment_start_date }}</td>
+                    <td>{{ e.job_title ?? '-' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         }
       }
     </section>
