@@ -117,6 +117,43 @@ function sortValue(e: Employee, key: SortKey): string {
         margin: 1em 0;
       }
 
+      .pf-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 24px;
+      }
+
+      .pf-search {
+        flex: 1 1 280px;
+        max-width: 420px;
+      }
+
+      .pf-search,
+      .pf-status-filter {
+        border: 1px solid var(--pf-color-border);
+        border-radius: var(--pf-radius);
+        padding: 9px 10px;
+        font: inherit;
+        color: var(--pf-color-ink);
+        background: var(--pf-color-surface);
+      }
+
+      .pf-sort {
+        border: 0;
+        padding: 0;
+        background: none;
+        font: inherit;
+        color: inherit;
+        text-transform: inherit;
+        letter-spacing: inherit;
+        cursor: pointer;
+
+        &:hover {
+          color: var(--pf-color-primary);
+        }
+      }
+
       .pf-empty {
         margin-top: 24px;
         padding: 24px;
