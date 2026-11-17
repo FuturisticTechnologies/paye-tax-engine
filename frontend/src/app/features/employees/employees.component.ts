@@ -219,7 +219,10 @@ export class EmployeesComponent implements OnInit {
 
     const key = this.sortKey();
     const factor = this.sortDirection() === 'asc' ? 1 : -1;
-    return [...matches].sort((a, b) => factor * sortValue(a, key).localeCompare(sortValue(b, key)));
+    return [...matches].sort(
+      (a, b) =>
+        factor * sortValue(a, key).localeCompare(sortValue(b, key), undefined, { numeric: true }),
+    );
   });
 
   constructor() {
