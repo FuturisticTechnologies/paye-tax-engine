@@ -29,6 +29,15 @@ describe('PayRunsComponent validation', () => {
     fixture.detectChanges();
   });
 
+  it('pages the run history with limit and offset', () => {
+    expect(api.listPayRuns).toHaveBeenCalledWith({ limit: 20, offset: 0 });
+
+    component.goToRunPage(1);
+
+    expect(api.listPayRuns).toHaveBeenCalledWith({ limit: 20, offset: 20 });
+    expect(component.runPageIndex()).toBe(1);
+  });
+
   function submitButton(): HTMLButtonElement {
     return fixture.nativeElement.querySelector('button[type="submit"]');
   }

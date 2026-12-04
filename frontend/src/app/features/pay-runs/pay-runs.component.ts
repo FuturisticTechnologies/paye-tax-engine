@@ -10,6 +10,7 @@ import {
 } from '@angular/forms';
 
 import { ApiService, Employee, PayRun, PayRunCreate, PayRunSummary } from '../../core/services/api.service';
+import { PaginatorComponent } from '../../shared/components/paginator/paginator.component';
 import {
   integerValidator,
   moneyAmountValidator,
@@ -30,7 +31,7 @@ type AdjustmentForm = FormGroup<{
 @Component({
   selector: 'pf-pay-runs',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, PaginatorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="pf-page">
@@ -278,6 +279,14 @@ type AdjustmentForm = FormGroup<{
               </tbody>
             </table>
           </div>
+        }
+        @if (!loading()) {
+          <pf-paginator
+            [pageIndex]="runPageIndex()"
+            [pageSize]="runPageSize"
+            [itemCount]="payRuns().length"
+            (pageChange)="goToRunPage($event)"
+          />
         }
       </article>
 
@@ -613,6 +622,8 @@ export class PayRunsComponent implements OnInit {
   readonly selectedRun = signal<PayRun | null>(null);
   readonly loading = signal(true);
   readonly loadingRunId = signal<string | null>(null);
+  readonly runPageSize = 20;
+  readonly runPageIndex = signal(0);
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
   readonly form = new FormGroup({
@@ -787,11 +798,16 @@ export class PayRunsComponent implements OnInit {
     });
   }
 
-  private loadRuns(): void {
+  goToRunPage(index: number): void {
+    this.loadRuns(index);
+  }
+
+  private loadRuns(index = 0): void {
     this.loading.set(true);
-    this.api.listPayRuns().subscribe({
+    this.api.listPayRuns({ limit: this.runPageSize, offset: index * this.runPageSize }).subscribe({
       next: (runs) => {
         this.payRuns.set(runs);
+        this.runPageIndex.set(index);
         this.loading.set(false);
         if (!this.selectedRun() && runs.length > 0) {
           this.selectRun(runs[0].id);
@@ -805,7 +821,7 @@ export class PayRunsComponent implements OnInit {
   }
 
   private loadEmployees(): void {
-    this.api.listEmployees().subscribe({
+    this.api.listEmployees({ limit: 500 }).subscribe({
       next: (employees) => this.employees.set(employees),
       error: (err) => this.error.set(err?.message ?? 'Could not load employees'),
     });
