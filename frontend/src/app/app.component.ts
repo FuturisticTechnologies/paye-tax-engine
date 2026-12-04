@@ -3,12 +3,13 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 
 import { AuthService } from './core/services/auth.service';
 import { SessionNoticeComponent } from './shared/components/session-notice/session-notice.component';
+import { ToastComponent } from './shared/components/toast/toast.component';
 import { CanDirective } from './shared/directives/can.directive';
 
 @Component({
   selector: 'pf-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, CanDirective, SessionNoticeComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, CanDirective, SessionNoticeComponent, ToastComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="pf-shell">
@@ -54,6 +55,7 @@ import { CanDirective } from './shared/directives/can.directive';
         <router-outlet />
       </main>
     </div>
+    <pf-toasts />
   `,
   styles: [
     `

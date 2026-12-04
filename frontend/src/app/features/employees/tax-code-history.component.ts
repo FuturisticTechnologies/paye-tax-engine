@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } fro
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { ApiService, TaxCodeHistory, TaxCodeHistoryCreate } from '../../core/services/api.service';
+import { errorMessage } from '../../core/errors/error-message';
 import { CanDirective } from '../../shared/directives/can.directive';
 import { BasisLabelPipe } from '../../shared/pipes/basis-label.pipe';
 import {
@@ -225,7 +226,7 @@ export class TaxCodeHistoryComponent implements OnInit {
           this.loadHistory();
         },
         error: (err) => {
-          this.error.set(err?.error?.detail ?? err?.message ?? 'Could not record tax code');
+          this.error.set(errorMessage(err, 'Could not record tax code'));
           this.saving.set(false);
         },
       });
@@ -239,7 +240,7 @@ export class TaxCodeHistoryComponent implements OnInit {
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(err?.error?.detail ?? err?.message ?? 'Could not load tax code history');
+        this.error.set(errorMessage(err, 'Could not load tax code history'));
         this.loading.set(false);
       },
     });

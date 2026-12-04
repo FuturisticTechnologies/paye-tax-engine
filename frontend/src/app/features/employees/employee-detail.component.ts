@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 
 import { ApiService, Employee } from '../../core/services/api.service';
+import { errorMessage } from '../../core/errors/error-message';
 import { CanDirective } from '../../shared/directives/can.directive';
 import { EmployeeContractsComponent } from './employee-contracts.component';
 import { TaxCodeHistoryComponent } from './tax-code-history.component';
@@ -157,7 +158,7 @@ export class EmployeeDetailComponent {
           this.state.set('not-found');
           return;
         }
-        this.error.set(err?.error?.detail ?? err?.message ?? 'Unknown error');
+        this.error.set(errorMessage(err, 'Unknown error'));
         this.state.set('error');
       },
     });

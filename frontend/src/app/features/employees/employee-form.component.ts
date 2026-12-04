@@ -3,6 +3,7 @@ import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validator
 import { Router, RouterLink } from '@angular/router';
 
 import { ApiService, EmployeeCreate } from '../../core/services/api.service';
+import { errorMessage } from '../../core/errors/error-message';
 import {
   niCategoryValidator,
   niNumberValidator,
@@ -201,7 +202,7 @@ export class EmployeeFormComponent {
         void this.router.navigate(['/employees']);
       },
       error: (err) => {
-        this.error.set(err?.error?.detail ?? err?.message ?? 'Could not create employee');
+        this.error.set(errorMessage(err, 'Could not create employee'));
         this.saving.set(false);
       },
     });

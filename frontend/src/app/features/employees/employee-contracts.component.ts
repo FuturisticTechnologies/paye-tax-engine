@@ -7,6 +7,7 @@ import {
   EmploymentContract,
   PayFrequency,
 } from '../../core/services/api.service';
+import { errorMessage } from '../../core/errors/error-message';
 import {
   currencyValidator,
   effectiveRangeValidator,
@@ -214,7 +215,7 @@ export class EmployeeContractsComponent implements OnInit {
         this.contractTypes.set(framework.contract_types);
         this.payFrequencies.set(framework.pay_frequencies);
       },
-      error: (err) => this.error.set(err?.error?.detail ?? err?.message ?? 'Could not load catalogue'),
+      error: (err) => this.error.set(errorMessage(err, 'Could not load catalogue')),
     });
     this.loadContracts();
   }
@@ -267,7 +268,7 @@ export class EmployeeContractsComponent implements OnInit {
           this.loadContracts();
         },
         error: (err) => {
-          this.error.set(err?.error?.detail ?? err?.message ?? 'Could not create contract');
+          this.error.set(errorMessage(err, 'Could not create contract'));
           this.saving.set(false);
         },
       });
@@ -281,7 +282,7 @@ export class EmployeeContractsComponent implements OnInit {
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(err?.error?.detail ?? err?.message ?? 'Could not load contracts');
+        this.error.set(errorMessage(err, 'Could not load contracts'));
         this.loading.set(false);
       },
     });
