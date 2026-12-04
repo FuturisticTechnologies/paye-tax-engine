@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 
 import { ApiService, Employee } from '../../core/services/api.service';
+import { AuthService } from '../../core/services/auth.service';
 import { EmployeesComponent } from './employees.component';
 
 function employee(overrides: Partial<Employee>): Employee {
@@ -48,7 +49,11 @@ describe('EmployeesComponent list controls', () => {
 
     await TestBed.configureTestingModule({
       imports: [EmployeesComponent],
-      providers: [{ provide: ApiService, useValue: api }, provideRouter([])],
+      providers: [
+        { provide: ApiService, useValue: api },
+        { provide: AuthService, useValue: { hasPermission: () => true } },
+        provideRouter([]),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(EmployeesComponent);

@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 
 import { ApiService } from '../../core/services/api.service';
+import { AuthService } from '../../core/services/auth.service';
 import { PayRunsComponent } from './pay-runs.component';
 
 describe('PayRunsComponent validation', () => {
@@ -21,7 +22,10 @@ describe('PayRunsComponent validation', () => {
 
     await TestBed.configureTestingModule({
       imports: [PayRunsComponent],
-      providers: [{ provide: ApiService, useValue: api }],
+      providers: [
+        { provide: ApiService, useValue: api },
+        { provide: AuthService, useValue: { hasPermission: (code: string) => code === 'payroll:run' } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(PayRunsComponent);

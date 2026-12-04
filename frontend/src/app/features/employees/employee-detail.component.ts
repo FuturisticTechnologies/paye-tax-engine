@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 
 import { ApiService, Employee } from '../../core/services/api.service';
+import { CanDirective } from '../../shared/directives/can.directive';
 import { EmployeeContractsComponent } from './employee-contracts.component';
 import { TaxCodeHistoryComponent } from './tax-code-history.component';
 
@@ -12,7 +13,7 @@ export type DetailState = 'loading' | 'ready' | 'not-found' | 'error';
 @Component({
   selector: 'pf-employee-detail',
   standalone: true,
-  imports: [RouterLink, EmployeeContractsComponent, TaxCodeHistoryComponent],
+  imports: [RouterLink, EmployeeContractsComponent, TaxCodeHistoryComponent, CanDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="pf-page">
@@ -78,7 +79,7 @@ export type DetailState = 'loading' | 'ready' | 'not-found' | 'error';
               </article>
             </div>
 
-            <pf-employee-contracts [employeeId]="e.id" />
+            <pf-employee-contracts *pfCan="'contracts:manage'" [employeeId]="e.id" />
             <pf-tax-code-history [employeeId]="e.id" />
           }
         }

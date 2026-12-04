@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 
 import { ApiService, Employee, PayrollFramework } from '../../core/services/api.service';
+import { AuthService } from '../../core/services/auth.service';
 import { EmployeeDetailComponent } from './employee-detail.component';
 
 const EMPLOYEE: Employee = {
@@ -43,7 +44,11 @@ describe('EmployeeDetailComponent', () => {
     api.framework.and.returnValue(of({ contract_types: [], pay_frequencies: [] } as unknown as PayrollFramework));
     await TestBed.configureTestingModule({
       imports: [EmployeeDetailComponent],
-      providers: [{ provide: ApiService, useValue: api }, provideRouter([])],
+      providers: [
+        { provide: ApiService, useValue: api },
+        { provide: AuthService, useValue: { hasPermission: () => true } },
+        provideRouter([]),
+      ],
     }).compileComponents();
   });
 

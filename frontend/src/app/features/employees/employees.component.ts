@@ -5,6 +5,7 @@ import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 
 import { ApiService, Employee } from '../../core/services/api.service';
+import { CanDirective } from '../../shared/directives/can.directive';
 import { PaginatorComponent } from '../../shared/components/paginator/paginator.component';
 
 export type SortKey =
@@ -29,7 +30,7 @@ function sortValue(e: Employee, key: SortKey): string {
 @Component({
   selector: 'pf-employees',
   standalone: true,
-  imports: [CommonModule, RouterLink, PaginatorComponent],
+  imports: [CommonModule, RouterLink, PaginatorComponent, CanDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="pf-page">
@@ -40,7 +41,7 @@ function sortValue(e: Employee, key: SortKey): string {
             Employee records with tenant scope, NI category and PAYE tax-code state.
           </p>
         </div>
-        <a class="pf-add-employee" routerLink="/employees/new">Add employee</a>
+        <a *pfCan="'employees:write'" class="pf-add-employee" routerLink="/employees/new">Add employee</a>
       </header>
 
       @if (loading()) {
@@ -50,7 +51,7 @@ function sortValue(e: Employee, key: SortKey): string {
       } @else if (employees().length === 0 && pageIndex() === 0) {
         <div class="pf-empty">
           <p>No employees yet.</p>
-          <p class="pf-muted">
+          <p *pfCan="'employees:write'" class="pf-muted">
             <a routerLink="/employees/new">Add your first employee</a> to get started.
           </p>
         </div>

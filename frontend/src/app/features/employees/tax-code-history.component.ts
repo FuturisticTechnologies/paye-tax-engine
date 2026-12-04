@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } fro
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { ApiService, TaxCodeHistory, TaxCodeHistoryCreate } from '../../core/services/api.service';
+import { CanDirective } from '../../shared/directives/can.directive';
 import { BasisLabelPipe } from '../../shared/pipes/basis-label.pipe';
 import {
   normalizeTaxCode,
@@ -20,13 +21,13 @@ export const TAX_CODE_SOURCES = [
 @Component({
   selector: 'pf-tax-code-history',
   standalone: true,
-  imports: [ReactiveFormsModule, BasisLabelPipe],
+  imports: [ReactiveFormsModule, BasisLabelPipe, CanDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="pf-panel pf-tax-history">
       <div class="pf-tax-history__header">
         <h2>Tax code history</h2>
-        <button type="button" class="pf-secondary-button" (click)="toggleForm()">
+        <button *pfCan="'employees:write'" type="button" class="pf-secondary-button" (click)="toggleForm()">
           {{ showForm() ? 'Cancel' : 'Add tax code' }}
         </button>
       </div>

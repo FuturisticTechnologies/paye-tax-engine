@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 
 import { authGuard } from './core/guards/auth.guard';
+import { permissionGuard } from './core/guards/permission.guard';
 
 export const appRoutes: Routes = [
   {
@@ -17,19 +18,22 @@ export const appRoutes: Routes = [
   },
   {
     path: 'employees',
-    canActivate: [authGuard],
+    canActivate: [permissionGuard],
+    data: { permissions: ['employees:read'] },
     loadComponent: () =>
       import('./features/employees/employees.component').then((m) => m.EmployeesComponent),
   },
   {
     path: 'employees/new',
-    canActivate: [authGuard],
+    canActivate: [permissionGuard],
+    data: { permissions: ['employees:write'] },
     loadComponent: () =>
       import('./features/employees/employee-form.component').then((m) => m.EmployeeFormComponent),
   },
   {
     path: 'employees/:id',
-    canActivate: [authGuard],
+    canActivate: [permissionGuard],
+    data: { permissions: ['employees:read'] },
     loadComponent: () =>
       import('./features/employees/employee-detail.component').then((m) => m.EmployeeDetailComponent),
   },
@@ -41,7 +45,8 @@ export const appRoutes: Routes = [
   },
   {
     path: 'pay-runs',
-    canActivate: [authGuard],
+    canActivate: [permissionGuard],
+    data: { permissions: ['payroll:read'] },
     loadComponent: () =>
       import('./features/pay-runs/pay-runs.component').then((m) => m.PayRunsComponent),
   },
