@@ -49,3 +49,13 @@ export function niCategoryValidator(control: AbstractControl): ValidationErrors 
   }
   return /^[A-Za-z]$/.test(String(value).trim()) ? null : { niCategory: true };
 }
+
+/**
+ * Group validator mirroring the backend TaxCodeHistoryCreate rule: a code with a
+ * week 1 / month 1 marker (M1, W1, X) cannot be applied on a cumulative basis.
+ */
+export function taxCodeBasisValidator(group: AbstractControl): ValidationErrors | null {
+  const code = normalizeTaxCode(String(group.get('tax_code')?.value ?? ''));
+  const basis = group.get('tax_basis')?.value;
+  return /(M1|W1|X)$/.test(code) && basis === 'cumulative' ? { basisMismatch: true } : null;
+}

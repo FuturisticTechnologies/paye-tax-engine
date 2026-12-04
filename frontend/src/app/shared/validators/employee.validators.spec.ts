@@ -1,10 +1,11 @@
-import { FormControl } from '@angular/forms';
+import { FormControl, FormGroup } from '@angular/forms';
 
 import {
   niCategoryValidator,
   niNumberValidator,
   normalizeNiNumber,
   normalizeTaxCode,
+  taxCodeBasisValidator,
   taxCodeValidator,
 } from './employee.validators';
 
@@ -49,5 +50,20 @@ describe('employee validators', () => {
       expect(normalizeNiNumber(' ab 12 34 56 c ')).toBe('AB123456C');
       expect(normalizeTaxCode(' 1257l / m1 ')).toBe('1257LM1');
     });
+  });
+});
+
+describe('taxCodeBasisValidator', () => {
+  const group = (tax_code: string, tax_basis: string) =>
+    new FormGroup({ tax_code: new FormControl(tax_code), tax_basis: new FormControl(tax_basis) });
+
+  it('rejects W1/M1 codes on a cumulative basis', () => {
+    expect(taxCodeBasisValidator(group('1257L M1', 'cumulative'))).toEqual({ basisMismatch: true });
+    expect(taxCodeBasisValidator(group('BRW1', 'cumulative'))).toEqual({ basisMismatch: true });
+  });
+
+  it('accepts matching combinations', () => {
+    expect(taxCodeBasisValidator(group('1257L M1', 'non_cumulative'))).toBeNull();
+    expect(taxCodeBasisValidator(group('1257L', 'cumulative'))).toBeNull();
   });
 });
