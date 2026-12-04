@@ -2,12 +2,13 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { AuthService } from './core/services/auth.service';
+import { SessionNoticeComponent } from './shared/components/session-notice/session-notice.component';
 import { CanDirective } from './shared/directives/can.directive';
 
 @Component({
   selector: 'pf-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, CanDirective],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, CanDirective, SessionNoticeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="pf-shell">
@@ -47,6 +48,9 @@ import { CanDirective } from './shared/directives/can.directive';
       </aside>
 
       <main class="pf-main">
+        @if (auth.authenticated()) {
+          <pf-session-notice />
+        }
         <router-outlet />
       </main>
     </div>

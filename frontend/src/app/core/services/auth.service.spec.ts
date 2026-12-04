@@ -45,6 +45,20 @@ describe('AuthService permissions', () => {
     expect(auth.hasPermission('employees:write')).toBeTrue();
   });
 
+  it('removes every pf.* key but leaves unrelated keys on logout', () => {
+    localStorage.setItem('pf.accessToken', jwt(3600));
+    localStorage.setItem('pf.tenantId', 't1');
+    localStorage.setItem('pf.somethingElse', 'x');
+    localStorage.setItem('other.key', 'keep');
+    const { auth } = create();
+
+    auth.logout();
+
+    expect(Object.keys(localStorage).filter((k) => k.startsWith('pf.'))).toEqual([]);
+    expect(localStorage.getItem('other.key')).toBe('keep');
+    expect(auth.expiresAt()).toBeNull();
+  });
+
   it('clears permissions on logout', () => {
     localStorage.setItem('pf.accessToken', jwt(3600));
     localStorage.setItem('pf.permissions', JSON.stringify(['employees:write']));
