@@ -4,13 +4,14 @@ import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 
 import { ApiService, Employee } from '../../core/services/api.service';
+import { EmployeeContractsComponent } from './employee-contracts.component';
 
 export type DetailState = 'loading' | 'ready' | 'not-found' | 'error';
 
 @Component({
   selector: 'pf-employee-detail',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, EmployeeContractsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="pf-page">
@@ -75,6 +76,8 @@ export type DetailState = 'loading' | 'ready' | 'not-found' | 'error';
                 </dl>
               </article>
             </div>
+
+            <pf-employee-contracts [employeeId]="e.id" />
           }
         }
       }

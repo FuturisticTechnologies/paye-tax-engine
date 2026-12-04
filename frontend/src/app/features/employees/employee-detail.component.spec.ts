@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 
-import { ApiService, Employee } from '../../core/services/api.service';
+import { ApiService, Employee, PayrollFramework } from '../../core/services/api.service';
 import { EmployeeDetailComponent } from './employee-detail.component';
 
 const EMPLOYEE: Employee = {
@@ -37,7 +37,9 @@ describe('EmployeeDetailComponent', () => {
   }
 
   beforeEach(async () => {
-    api = jasmine.createSpyObj<ApiService>('ApiService', ['getEmployee']);
+    api = jasmine.createSpyObj<ApiService>('ApiService', ['getEmployee', 'listContracts', 'framework']);
+    api.listContracts.and.returnValue(of([]));
+    api.framework.and.returnValue(of({ contract_types: [], pay_frequencies: [] } as unknown as PayrollFramework));
     await TestBed.configureTestingModule({
       imports: [EmployeeDetailComponent],
       providers: [{ provide: ApiService, useValue: api }, provideRouter([])],

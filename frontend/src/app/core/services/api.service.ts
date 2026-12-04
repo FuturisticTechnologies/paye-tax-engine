@@ -48,6 +48,35 @@ export interface EmployeeCreate {
   job_title?: string | null;
 }
 
+/** Mirrors backend EmploymentContractCreate. Decimals travel as strings. */
+export interface EmploymentContractCreate {
+  employee_id: string;
+  contract_type: string;
+  pay_frequency: string;
+  annual_salary?: string | null;
+  weekly_hours?: string | null;
+  effective_from: string;
+  effective_to?: string | null;
+  currency?: string;
+  is_primary?: boolean;
+}
+
+export interface EmploymentContract {
+  id: string;
+  tenant_id: string;
+  employee_id: string;
+  contract_type: string;
+  pay_frequency: string;
+  annual_salary: string | null;
+  weekly_hours: string | null;
+  effective_from: string;
+  effective_to: string | null;
+  currency: string;
+  is_primary: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface Tenant {
   id: string;
   name: string;
@@ -275,6 +304,21 @@ export class ApiService {
 
   createEmployee(payload: EmployeeCreate, idempotencyKey: string): Observable<Employee> {
     return this.http.post<Employee>(`${this.base}/employees`, payload, {
+      headers: { 'Idempotency-Key': idempotencyKey },
+    });
+  }
+
+  listContracts(employeeId: string, page?: PageParams): Observable<EmploymentContract[]> {
+    return this.http.get<EmploymentContract[]>(`${this.base}/employment-contracts`, {
+      params: pageQuery(page).set('employee_id', employeeId),
+    });
+  }
+
+  createContract(
+    payload: EmploymentContractCreate,
+    idempotencyKey: string,
+  ): Observable<EmploymentContract> {
+    return this.http.post<EmploymentContract>(`${this.base}/employment-contracts`, payload, {
       headers: { 'Idempotency-Key': idempotencyKey },
     });
   }
