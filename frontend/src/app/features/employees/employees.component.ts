@@ -97,8 +97,12 @@ function sortValue(e: Employee, key: SortKey): string {
               </thead>
               <tbody>
                 @for (e of visibleEmployees(); track e.id) {
-                  <tr>
-                    <td>{{ e.first_name }} {{ e.last_name }}</td>
+                  <tr class="pf-row-link" [routerLink]="['/employees', e.id]">
+                    <td>
+                      <a [routerLink]="['/employees', e.id]" (click)="$event.stopPropagation()">
+                        {{ e.first_name }} {{ e.last_name }}
+                      </a>
+                    </td>
                     <td>{{ e.email }}</td>
                     <td><code>{{ e.employee_number }}</code></td>
                     <td><code>{{ e.national_insurance_number }} / {{ e.ni_category }}</code></td>
@@ -178,6 +182,14 @@ function sortValue(e: Employee, key: SortKey): string {
 
         &:hover {
           color: var(--pf-color-primary);
+        }
+      }
+
+      .pf-row-link {
+        cursor: pointer;
+
+        &:hover {
+          background: var(--pf-color-surface-alt, rgba(0, 0, 0, 0.03));
         }
       }
 
