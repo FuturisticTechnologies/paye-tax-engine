@@ -60,7 +60,6 @@ import { AuthService } from '../../core/services/auth.service';
       }
 
       .pf-muted {
-        color: var(--pf-color-ink-muted);
         margin: 0 0 20px;
       }
 
@@ -100,8 +99,6 @@ import { AuthService } from '../../core/services/auth.service';
       }
 
       .pf-error {
-        color: var(--pf-color-danger);
-        margin: 0;
         font-size: 13px;
       }
     `,
