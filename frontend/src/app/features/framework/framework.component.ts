@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 
 import { ApiService, PayrollFramework, Tenant } from '../../core/services/api.service';
+import { errorMessage } from '../../core/errors/error-message';
 
 @Component({
   selector: 'pf-framework',
@@ -106,43 +107,9 @@ import { ApiService, PayrollFramework, Tenant } from '../../core/services/api.se
   `,
   styles: [
     `
-      .pf-page {
-        max-width: 1180px;
-      }
-
-      .pf-page__header {
-        display: flex;
-        justify-content: space-between;
-        gap: 16px;
-        align-items: flex-start;
-      }
-
-      h1 {
-        margin: 0 0 4px;
-      }
-
       h2 {
         margin: 0 0 14px;
         font-size: 15px;
-      }
-
-      .pf-muted {
-        color: var(--pf-color-ink-muted);
-        margin: 0;
-      }
-
-      .pf-panel {
-        margin-top: 22px;
-        background: var(--pf-color-surface);
-        border: 1px solid var(--pf-color-border);
-        border-radius: var(--pf-radius);
-        padding: 18px 20px;
-        box-shadow: var(--pf-shadow);
-      }
-
-      .pf-panel--error {
-        border-left: 4px solid var(--pf-color-danger);
-        color: var(--pf-color-danger);
       }
 
       .pf-framework-grid {
@@ -203,26 +170,14 @@ import { ApiService, PayrollFramework, Tenant } from '../../core/services/api.se
       }
 
       .pf-table {
-        width: 100%;
-        border-collapse: collapse;
-
         th,
         td {
           padding: 10px 8px;
-          border-bottom: 1px solid var(--pf-color-border);
-          text-align: left;
-          font-size: 13px;
         }
 
         th {
-          color: var(--pf-color-ink-muted);
-          font-size: 11px;
-          text-transform: uppercase;
-          letter-spacing: 0.04em;
-        }
-
-        tbody tr:last-child td {
-          border-bottom: 0;
+          background: none;
+          font-weight: bold;
         }
       }
 
@@ -286,12 +241,12 @@ export class FrameworkComponent implements OnInit {
   ngOnInit(): void {
     this.api.listTenants().subscribe({
       next: (tenants) => this.tenants.set(tenants),
-      error: (err) => this.error.set(err?.message ?? 'Unknown tenant error'),
+      error: (err) => this.error.set(errorMessage(err, 'Unknown tenant error')),
     });
 
     this.api.framework().subscribe({
       next: (framework) => this.framework.set(framework),
-      error: (err) => this.error.set(err?.message ?? 'Unknown framework error'),
+      error: (err) => this.error.set(errorMessage(err, 'Unknown framework error')),
     });
   }
 }

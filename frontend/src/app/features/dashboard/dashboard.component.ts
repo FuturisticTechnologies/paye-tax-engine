@@ -8,6 +8,7 @@ import {
   PayrollFramework,
   Tenant,
 } from '../../core/services/api.service';
+import { errorMessage } from '../../core/errors/error-message';
 
 @Component({
   selector: 'pf-dashboard',
@@ -83,17 +84,10 @@ import {
       }
 
       .pf-page__header h1 {
-        margin: 0 0 4px;
         font-size: 26px;
       }
 
-      .pf-muted {
-        color: var(--pf-color-ink-muted);
-        margin: 0;
-      }
-
       .pf-error {
-        color: var(--pf-color-danger);
         margin: 8px 0 0;
       }
 
@@ -102,33 +96,6 @@ import {
         grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
         gap: 16px;
         margin-top: 24px;
-      }
-
-      .pf-card {
-        background: var(--pf-color-surface);
-        border: 1px solid var(--pf-color-border);
-        border-radius: var(--pf-radius);
-        padding: 18px 20px;
-        box-shadow: var(--pf-shadow);
-
-        h3 {
-          margin: 0 0 8px;
-          font-size: 12px;
-          font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 0.04em;
-          color: var(--pf-color-ink-muted);
-        }
-      }
-
-      .pf-card--accent {
-        border-top: 3px solid var(--pf-color-accent);
-      }
-
-      .pf-card__headline {
-        margin: 0 0 4px;
-        font-size: 18px;
-        font-weight: 600;
       }
     `,
   ],
@@ -145,22 +112,22 @@ export class DashboardComponent implements OnInit {
   ngOnInit(): void {
     this.api.milestone().subscribe({
       next: (m) => this.milestone.set(m),
-      error: (err) => this.error.set(err?.message ?? 'Unknown milestone error'),
+      error: (err) => this.error.set(errorMessage(err, 'Unknown milestone error')),
     });
 
     this.api.listTenants().subscribe({
       next: (tenants) => this.tenants.set(tenants),
-      error: (err) => this.error.set(err?.message ?? 'Unknown tenant error'),
+      error: (err) => this.error.set(errorMessage(err, 'Unknown tenant error')),
     });
 
     this.api.framework().subscribe({
       next: (framework) => this.framework.set(framework),
-      error: (err) => this.error.set(err?.message ?? 'Unknown framework error'),
+      error: (err) => this.error.set(errorMessage(err, 'Unknown framework error')),
     });
 
     this.api.listPayRuns().subscribe({
       next: (runs) => this.payRuns.set(runs),
-      error: (err) => this.error.set(err?.message ?? 'Unknown payroll error'),
+      error: (err) => this.error.set(errorMessage(err, 'Unknown payroll error')),
     });
   }
 }

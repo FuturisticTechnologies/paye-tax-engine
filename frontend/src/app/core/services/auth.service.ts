@@ -21,8 +21,10 @@ interface LoginPayload {
   password: string;
 }
 
+const STORAGE_PREFIX = 'pf.';
 const TOKEN_KEY = 'pf.accessToken';
 const TENANT_KEY = 'pf.tenantId';
+const PERMISSIONS_KEY = 'pf.permissions';
 const TOKEN_EXPIRY_SKEW_MS = 5_000;
 
 @Injectable({ providedIn: 'root' })
@@ -31,6 +33,9 @@ export class AuthService {
   private readonly base = environment.apiBaseUrl;
 
   readonly authenticated = signal(this.hasCurrentStoredToken());
+  /** Access token expiry as epoch milliseconds, or null when signed out. */
+  readonly expiresAt = signal<number | null>(this.storedExpiry());
+  readonly permissions = signal<string[]>(this.hasCurrentStoredToken() ? this.readStoredPermissions() : []);
 
   token(): string | null {
     const token = localStorage.getItem(TOKEN_KEY);
@@ -47,6 +52,11 @@ export class AuthService {
 
   tenantId(): string | null {
     return localStorage.getItem(TENANT_KEY);
+  }
+
+  /** True when the signed-in user holds the permission code from the login response. */
+  hasPermission(code: string): boolean {
+    return this.permissions().includes(code);
   }
 
   isAuthenticated(): boolean {
@@ -70,14 +80,38 @@ export class AuthService {
   }
 
   private clearStoredSession(): void {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(TENANT_KEY);
+    // Remove every app-owned key (pf.*) so nothing from the session lingers.
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(STORAGE_PREFIX)) {
+        localStorage.removeItem(key);
+      }
+    }
+    this.permissions.set([]);
+    this.expiresAt.set(null);
   }
 
   private storeToken(token: TokenResponse): void {
     localStorage.setItem(TOKEN_KEY, token.access_token);
     localStorage.setItem(TENANT_KEY, token.tenant_id);
+    localStorage.setItem(PERMISSIONS_KEY, JSON.stringify(token.permissions ?? []));
+    this.permissions.set(token.permissions ?? []);
+    this.expiresAt.set(this.storedExpiry());
     this.authenticated.set(true);
+  }
+
+  private storedExpiry(): number | null {
+    const token = localStorage.getItem(TOKEN_KEY);
+    const exp = token ? this.decodeJwtPayload(token)?.exp : undefined;
+    return exp ? exp * 1000 : null;
+  }
+
+  private readStoredPermissions(): string[] {
+    try {
+      const parsed: unknown = JSON.parse(localStorage.getItem(PERMISSIONS_KEY) ?? '[]');
+      return Array.isArray(parsed) ? parsed.filter((p): p is string => typeof p === 'string') : [];
+    } catch {
+      return [];
+    }
   }
 
   private hasCurrentStoredToken(): boolean {

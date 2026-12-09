@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 
 import { ApiService } from '../../core/services/api.service';
+import { AuthService } from '../../core/services/auth.service';
 import { PayRunsComponent } from './pay-runs.component';
 
 describe('PayRunsComponent validation', () => {
@@ -21,12 +22,24 @@ describe('PayRunsComponent validation', () => {
 
     await TestBed.configureTestingModule({
       imports: [PayRunsComponent],
-      providers: [{ provide: ApiService, useValue: api }],
+      providers: [
+        { provide: ApiService, useValue: api },
+        { provide: AuthService, useValue: { hasPermission: (code: string) => code === 'payroll:run' } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(PayRunsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  it('pages the run history with limit and offset', () => {
+    expect(api.listPayRuns).toHaveBeenCalledWith({ limit: 20, offset: 0 });
+
+    component.goToRunPage(1);
+
+    expect(api.listPayRuns).toHaveBeenCalledWith({ limit: 20, offset: 20 });
+    expect(component.runPageIndex()).toBe(1);
   });
 
   function submitButton(): HTMLButtonElement {

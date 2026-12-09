@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import {
   AbstractControl,
   FormArray,
@@ -10,6 +10,10 @@ import {
 } from '@angular/forms';
 
 import { ApiService, Employee, PayRun, PayRunCreate, PayRunSummary } from '../../core/services/api.service';
+import { errorMessage } from '../../core/errors/error-message';
+import { AuthService } from '../../core/services/auth.service';
+import { PaginatorComponent } from '../../shared/components/paginator/paginator.component';
+import { BasisLabelPipe } from '../../shared/pipes/basis-label.pipe';
 import {
   integerValidator,
   moneyAmountValidator,
@@ -30,7 +34,7 @@ type AdjustmentForm = FormGroup<{
 @Component({
   selector: 'pf-pay-runs',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, PaginatorComponent, BasisLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="pf-page">
@@ -191,7 +195,10 @@ type AdjustmentForm = FormGroup<{
             <p class="pf-error">{{ error() }}</p>
           }
 
-          <button type="submit" [disabled]="form.invalid || saving()">
+          @if (!canRun()) {
+            <p class="pf-muted">You need the payroll:run permission to calculate a run.</p>
+          }
+          <button type="submit" [disabled]="form.invalid || saving() || !canRun()">
             {{ saving() ? 'Calculating...' : 'Calculate run' }}
           </button>
         </form>
@@ -279,6 +286,14 @@ type AdjustmentForm = FormGroup<{
             </table>
           </div>
         }
+        @if (!loading()) {
+          <pf-paginator
+            [pageIndex]="runPageIndex()"
+            [pageSize]="runPageSize"
+            [itemCount]="payRuns().length"
+            (pageChange)="goToRunPage($event)"
+          />
+        }
       </article>
 
       @if (selectedRun()?.lines?.length) {
@@ -307,7 +322,7 @@ type AdjustmentForm = FormGroup<{
                     <td>{{ money(line.additional_earnings, line.currency) }}</td>
                     <td>
                       <code>{{ line.tax_code }}</code>
-                      <span class="pf-basis">{{ basisLabel(line.tax_basis) }}</span>
+                      <span class="pf-basis">{{ line.tax_basis | basisLabel }}</span>
                     </td>
                     <td>{{ money(line.taxable_pay, line.currency) }}</td>
                     <td>{{ money(line.paye_tax, line.currency) }}</td>
@@ -365,34 +380,9 @@ type AdjustmentForm = FormGroup<{
   `,
   styles: [
     `
-      .pf-page {
-        max-width: 1180px;
-      }
-
-      .pf-page__header {
-        display: flex;
-        justify-content: space-between;
-        gap: 16px;
-        align-items: flex-start;
-      }
-
-      h1 {
-        margin: 0 0 4px;
-      }
-
       h2 {
         margin: 0 0 14px;
         font-size: 15px;
-      }
-
-      .pf-muted {
-        color: var(--pf-color-ink-muted);
-        margin: 0;
-      }
-
-      .pf-error {
-        color: var(--pf-color-danger);
-        margin: 0;
       }
 
       .pf-field-error {
@@ -410,15 +400,6 @@ type AdjustmentForm = FormGroup<{
         grid-template-columns: minmax(320px, 1fr) minmax(280px, 0.9fr);
         gap: 16px;
         margin-top: 22px;
-      }
-
-      .pf-panel {
-        margin-top: 22px;
-        background: var(--pf-color-surface);
-        border: 1px solid var(--pf-color-border);
-        border-radius: var(--pf-radius);
-        padding: 18px 20px;
-        box-shadow: var(--pf-shadow);
       }
 
       .pf-grid .pf-panel {
@@ -587,31 +568,12 @@ type AdjustmentForm = FormGroup<{
         overflow-wrap: anywhere;
       }
 
-      .pf-table-wrap {
-        overflow-x: auto;
-      }
-
       .pf-table {
         min-width: 1120px;
-        width: 100%;
-        border-collapse: collapse;
 
         th,
         td {
-          padding: 11px 12px;
-          text-align: left;
-          border-bottom: 1px solid var(--pf-color-border);
-          font-size: 13px;
           white-space: nowrap;
-        }
-
-        th {
-          background: #f1f5f9;
-          font-weight: 600;
-          font-size: 11px;
-          text-transform: uppercase;
-          letter-spacing: 0.04em;
-          color: var(--pf-color-ink-muted);
         }
       }
 
@@ -660,12 +622,17 @@ type AdjustmentForm = FormGroup<{
 })
 export class PayRunsComponent implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly auth = inject(AuthService);
+
+  readonly canRun = computed(() => this.auth.hasPermission('payroll:run'));
 
   readonly employees = signal<Employee[]>([]);
   readonly payRuns = signal<PayRunSummary[]>([]);
   readonly selectedRun = signal<PayRun | null>(null);
   readonly loading = signal(true);
   readonly loadingRunId = signal<string | null>(null);
+  readonly runPageSize = 20;
+  readonly runPageIndex = signal(0);
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
   readonly form = new FormGroup({
@@ -742,6 +709,9 @@ export class PayRunsComponent implements OnInit {
   }
 
   createRun(): void {
+    if (!this.canRun()) {
+      return;
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -775,7 +745,7 @@ export class PayRunsComponent implements OnInit {
         this.loadRuns();
       },
       error: (err) => {
-        this.error.set(err?.error?.detail ?? err?.message ?? 'Could not calculate pay run');
+        this.error.set(errorMessage(err, 'Could not calculate pay run'));
         this.saving.set(false);
       },
     });
@@ -821,10 +791,6 @@ export class PayRunsComponent implements OnInit {
     return value ? `${value.slice(0, 10)}...` : '-';
   }
 
-  basisLabel(value: string): string {
-    return value === 'non_cumulative' ? 'W1/M1' : 'Cumulative';
-  }
-
   selectRun(id: string): void {
     this.loadingRunId.set(id);
     this.error.set(null);
@@ -834,33 +800,38 @@ export class PayRunsComponent implements OnInit {
         this.loadingRunId.set(null);
       },
       error: (err) => {
-        this.error.set(err?.error?.detail ?? err?.message ?? 'Could not load pay run evidence');
+        this.error.set(errorMessage(err, 'Could not load pay run evidence'));
         this.loadingRunId.set(null);
       },
     });
   }
 
-  private loadRuns(): void {
+  goToRunPage(index: number): void {
+    this.loadRuns(index);
+  }
+
+  private loadRuns(index = 0): void {
     this.loading.set(true);
-    this.api.listPayRuns().subscribe({
+    this.api.listPayRuns({ limit: this.runPageSize, offset: index * this.runPageSize }).subscribe({
       next: (runs) => {
         this.payRuns.set(runs);
+        this.runPageIndex.set(index);
         this.loading.set(false);
         if (!this.selectedRun() && runs.length > 0) {
           this.selectRun(runs[0].id);
         }
       },
       error: (err) => {
-        this.error.set(err?.message ?? 'Could not load payroll runs');
+        this.error.set(errorMessage(err, 'Could not load payroll runs'));
         this.loading.set(false);
       },
     });
   }
 
   private loadEmployees(): void {
-    this.api.listEmployees().subscribe({
+    this.api.listEmployees({ limit: 500 }).subscribe({
       next: (employees) => this.employees.set(employees),
-      error: (err) => this.error.set(err?.message ?? 'Could not load employees'),
+      error: (err) => this.error.set(errorMessage(err, 'Could not load employees')),
     });
   }
 }

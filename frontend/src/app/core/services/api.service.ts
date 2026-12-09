@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
@@ -30,6 +30,49 @@ export interface Employee {
   employment_start_date: string;
   employment_status: string;
   job_title: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+/** Mirrors backend EmployeeCreate; the server generates id and employee number. */
+export interface EmployeeCreate {
+  employee_number?: string | null;
+  first_name: string;
+  last_name: string;
+  email: string;
+  national_insurance_number: string;
+  tax_code: string;
+  ni_category: string;
+  employment_start_date: string;
+  employment_status?: string;
+  job_title?: string | null;
+}
+
+/** Mirrors backend EmploymentContractCreate. Decimals travel as strings. */
+export interface EmploymentContractCreate {
+  employee_id: string;
+  contract_type: string;
+  pay_frequency: string;
+  annual_salary?: string | null;
+  weekly_hours?: string | null;
+  effective_from: string;
+  effective_to?: string | null;
+  currency?: string;
+  is_primary?: boolean;
+}
+
+export interface EmploymentContract {
+  id: string;
+  tenant_id: string;
+  employee_id: string;
+  contract_type: string;
+  pay_frequency: string;
+  annual_salary: string | null;
+  weekly_hours: string | null;
+  effective_from: string;
+  effective_to: string | null;
+  currency: string;
+  is_primary: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -214,6 +257,24 @@ export interface PayRun extends PayRunSummary {
   ledger_entries: PayrollLedgerEntry[];
 }
 
+export interface PageParams {
+  /** Page size sent as `limit` (backend max 500). */
+  limit?: number;
+  /** Rows to skip, sent as `offset`. */
+  offset?: number;
+}
+
+function pageQuery(page?: PageParams): HttpParams {
+  let params = new HttpParams();
+  if (page?.limit !== undefined) {
+    params = params.set('limit', page.limit);
+  }
+  if (page?.offset !== undefined) {
+    params = params.set('offset', page.offset);
+  }
+  return params;
+}
+
 /**
  * Thin wrapper around HttpClient for the backend API.
  *
@@ -233,8 +294,33 @@ export class ApiService {
     return this.http.get<MilestoneInfo>(`${this.base}/meta/milestone`);
   }
 
-  listEmployees(): Observable<Employee[]> {
-    return this.http.get<Employee[]>(`${this.base}/employees`);
+  listEmployees(page?: PageParams): Observable<Employee[]> {
+    return this.http.get<Employee[]>(`${this.base}/employees`, { params: pageQuery(page) });
+  }
+
+  getEmployee(id: string): Observable<Employee> {
+    return this.http.get<Employee>(`${this.base}/employees/${id}`);
+  }
+
+  createEmployee(payload: EmployeeCreate, idempotencyKey: string): Observable<Employee> {
+    return this.http.post<Employee>(`${this.base}/employees`, payload, {
+      headers: { 'Idempotency-Key': idempotencyKey },
+    });
+  }
+
+  listContracts(employeeId: string, page?: PageParams): Observable<EmploymentContract[]> {
+    return this.http.get<EmploymentContract[]>(`${this.base}/employment-contracts`, {
+      params: pageQuery(page).set('employee_id', employeeId),
+    });
+  }
+
+  createContract(
+    payload: EmploymentContractCreate,
+    idempotencyKey: string,
+  ): Observable<EmploymentContract> {
+    return this.http.post<EmploymentContract>(`${this.base}/employment-contracts`, payload, {
+      headers: { 'Idempotency-Key': idempotencyKey },
+    });
   }
 
   listTenants(): Observable<Tenant[]> {
@@ -245,8 +331,8 @@ export class ApiService {
     return this.http.get<PayrollFramework>(`${this.base}/framework`);
   }
 
-  listPayRuns(): Observable<PayRunSummary[]> {
-    return this.http.get<PayRunSummary[]>(`${this.base}/pay-runs`);
+  listPayRuns(page?: PageParams): Observable<PayRunSummary[]> {
+    return this.http.get<PayRunSummary[]>(`${this.base}/pay-runs`, { params: pageQuery(page) });
   }
 
   getPayRun(id: string): Observable<PayRun> {

@@ -1,9 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { AuthService } from '../../core/services/auth.service';
+import { safeReturnUrl } from '../../core/services/return-url';
 
 @Component({
   selector: 'pf-login',
@@ -60,7 +61,6 @@ import { AuthService } from '../../core/services/auth.service';
       }
 
       .pf-muted {
-        color: var(--pf-color-ink-muted);
         margin: 0 0 20px;
       }
 
@@ -100,8 +100,6 @@ import { AuthService } from '../../core/services/auth.service';
       }
 
       .pf-error {
-        color: var(--pf-color-danger);
-        margin: 0;
         font-size: 13px;
       }
     `,
@@ -110,6 +108,7 @@ import { AuthService } from '../../core/services/auth.service';
 export class LoginComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
@@ -133,7 +132,7 @@ export class LoginComponent {
     this.auth.login(this.form.getRawValue()).subscribe({
       next: () => {
         this.loading.set(false);
-        void this.router.navigateByUrl('/framework');
+        void this.router.navigateByUrl(safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl')));
       },
       error: () => {
         this.loading.set(false);
